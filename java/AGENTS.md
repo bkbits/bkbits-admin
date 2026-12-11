@@ -96,11 +96,11 @@
   - bkbits-docs 文档配置，依赖 `solon-docs-openapi3`与 `solon-openapi2-knife4j`
   - bkbits-scheduling 定时任务配置，依赖 `solon-scheduling-quartz`
   - bkbits-health 健康检查配置，依赖 `solon-health-detector`
-  - bkbits-upload 上传配置
 - bkbits-tests 测试模块，所有api测试均放在此处
 - bkbits-dbo 数据对象模块，所有实体类、枚举常量应该放在此处
 - bkbits-admin 后台业务模块
 - bkbits-starter 启动类所在模块
+- modules/bkbits-upload 上传配置，独立于基础框架，由业务模块按需引入
 
 ---
 
@@ -169,13 +169,12 @@
 | bkbits-docs | org.noear:solon-openapi2-knife4j | 3.10.7 | |
 | bkbits-scheduling | org.noear:solon-scheduling-quartz | 3.10.7 | |
 | bkbits-health | org.noear:solon-health-detector | 3.10.7 | |
-| bkbits-upload | org.noear:solon-web | 3.10.7 | |
+| bkbits-upload | org.noear:solon-web | 3.10.7 | 模块位于 modules/bkbits-upload |
 | bkbits-upload | com.bkbits:bkbits-base | 0.0.1-SNAPSHOT | |
 | bkbits-upload | com.bkbits:bkbits-auth | 0.0.1-SNAPSHOT | 取登录用户作 createBy |
 | bkbits-upload | com.bkbits:bkbits-orm | 0.0.1-SNAPSHOT | easy-query 操作 |
 | bkbits-upload | org.noear:solon-docs-openapi2 | 3.10.7 | swagger2 文档注解 |
-| bkbits-admin | com.bkbits:bkbits-dbo 等 14 个内部模块 | 0.0.1-SNAPSHOT | 见 admin pom |
-| bkbits-admin | org.noear:solon-web | 3.10.7 | |
+| bkbits-admin | com.bkbits:bkbits-dbo、bkbits-all、bkbits-upload | 0.0.1-SNAPSHOT | 见 admin pom |
 | bkbits-tests | com.bkbits:bkbits-admin | 0.0.1-SNAPSHOT | |
 | bkbits-tests | org.noear:solon-test-junit5 | 3.10.7 | test |
 | bkbits-starter | com.bkbits:bkbits-admin | 0.0.1-SNAPSHOT | |

@@ -67,10 +67,6 @@
         </dependency>
         <dependency>
             <groupId>com.bkbits</groupId>
-            <artifactId>bkbits-upload</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.bkbits</groupId>
             <artifactId>bkbits-encrypt</artifactId>
         </dependency>
 

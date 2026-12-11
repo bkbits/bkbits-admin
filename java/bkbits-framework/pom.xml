@@ -35,7 +35,6 @@
         <module>bkbits-orm</module>
         <module>bkbits-scheduling</module>
         <module>bkbits-health</module>
-        <module>bkbits-upload</module>
         <module>bkbits-all</module>
         <module>bkbits-encrypt</module>
         <module>bkbits-id</module>
@@ -104,11 +103,6 @@
             <dependency>
                 <groupId>com.bkbits</groupId>
                 <artifactId>bkbits-health</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.bkbits</groupId>
-                <artifactId>bkbits-upload</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>

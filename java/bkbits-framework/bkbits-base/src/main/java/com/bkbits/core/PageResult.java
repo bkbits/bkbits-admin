@@ -16,7 +16,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 @ToString(callSuper = true)
 public class PageResult<T> extends Result<List<T>> {
-    private long total = 0;
+    private Long total;
 
     /**
      * easyQuery结果构造PageResult

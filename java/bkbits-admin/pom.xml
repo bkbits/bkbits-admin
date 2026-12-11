@@ -20,11 +20,17 @@
             <artifactId>bkbits-dbo</artifactId>
             <version>${revision}</version>
         </dependency>
+
         <dependency>
             <groupId>com.bkbits</groupId>
             <artifactId>bkbits-all</artifactId>
             <version>${revision}</version>
             <type>pom</type>
+        </dependency>
+
+        <dependency>
+            <groupId>com.bkbits</groupId>
+            <artifactId>bkbits-upload</artifactId>
         </dependency>
     </dependencies>
 </project>

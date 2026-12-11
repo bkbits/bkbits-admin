@@ -25,6 +25,7 @@
         <module>bkbits-admin</module>
         <module>bkbits-tests</module>
         <module>bkbits-starter</module>
+        <module>modules/bkbits-upload</module>
     </modules>
 
     <properties>
@@ -172,6 +173,13 @@
                 <groupId>com.mysql</groupId>
                 <artifactId>mysql-connector-j</artifactId>
                 <version>${mysql.version}</version>
+            </dependency>
+
+            <!-- 上传模块 -->
+            <dependency>
+                <groupId>com.bkbits</groupId>
+                <artifactId>bkbits-upload</artifactId>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
