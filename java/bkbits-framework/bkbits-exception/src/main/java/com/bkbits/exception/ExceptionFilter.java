@@ -1,6 +1,7 @@
 package com.bkbits.exception;
 
 import com.bkbits.core.Result;
+import com.bkbits.core.exception.ServiceException;
 import com.bkbits.exception.annotations.ExceptionHandler;
 import com.bkbits.util.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -223,18 +224,20 @@ public class ExceptionFilter implements Filter {
      */
     private void renderFallback(Context ctx, List<Throwable> causes) throws InterruptedException {
         for (Throwable cause : causes) {
-            if (cause instanceof StatusException status) {
-                if (status.getCode() >= 400 && status.getCode() < 500) {
-                    log.warn("请求未完成，HTTP 状态码 {}：{}", status.getCode(), status.getMessage());
+            if (cause instanceof StatusException) {
+                StatusException statusException = (StatusException) cause;
+                if (statusException.getCode() >= 400 && statusException.getCode() < 500) {
+                    log.warn("请求未完成，HTTP 状态码 {}：{}", statusException.getCode(), statusException.getMessage());
                 } else {
                     log.error("请求处理发生异常", causes.getFirst());
                 }
-                writeStatus(ctx, status.getCode(), status.getMessage());
+                writeStatus(ctx, statusException.getCode(), statusException.getMessage());
                 return;
             }
-            if (cause instanceof com.bkbits.core.exception.ServiceException service) {
-                log.warn("业务异常，结果码 {}：{}", service.getCode(), service.getMessage());
-                writeJson(ctx, Result.fail(service.getCode(), service.getMessage()));
+            if (cause instanceof ServiceException) {
+                ServiceException serviceException = (ServiceException) cause;
+                log.warn("业务异常，结果码 {}：{}", serviceException.getCode(), serviceException.getMessage());
+                writeJson(ctx, Result.fail(serviceException.getCode(), serviceException.getMessage()));
                 return;
             }
         }
