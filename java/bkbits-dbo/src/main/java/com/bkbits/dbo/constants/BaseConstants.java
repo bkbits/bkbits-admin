@@ -6,6 +6,11 @@ package com.bkbits.dbo.constants;
 public interface BaseConstants {
 
     /**
+     * 权限缓存tag
+     */
+    String CACHE_TAG_AUTH = "PermissionAuth";
+
+    /**
      * 性别：男
      */
     String SEX_MAN = "M";

@@ -82,6 +82,18 @@ public class ExceptionFilterTest {
         assertEquals("method not allowed", responseBody(ctx));
     }
 
+    @Test
+    public void rendersStatusExceptionWithNon4xxCodeAsPlainText() throws Throwable {
+        ExceptionFilter filter = new ExceptionFilter(List.of());
+        ContextEmpty ctx = new ContextEmpty();
+        StatusException status = new StatusException("service unavailable", 503);
+
+        filter.doFilter(ctx, throwing(status));
+
+        assertEquals(503, ctx.status());
+        assertEquals("service unavailable", responseBody(ctx));
+    }
+
     private static void assertAdviceRestoresInterrupt(ContextEmpty ctx, Runnable startResponse) throws Throwable {
         ExceptionFilter filter = new ExceptionFilter(List.of(new InterruptingAdvice(startResponse)));
         assertFalse(Thread.currentThread().isInterrupted());

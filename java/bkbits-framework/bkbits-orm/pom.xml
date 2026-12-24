@@ -42,5 +42,9 @@
             <artifactId>bkbits-id</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>com.bkbits</groupId>
+            <artifactId>bkbits-utils</artifactId>
+        </dependency>
     </dependencies>
 </project>

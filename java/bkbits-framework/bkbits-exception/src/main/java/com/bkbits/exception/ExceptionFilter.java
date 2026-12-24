@@ -21,11 +21,12 @@ import java.util.*;
  * <ul>
  *     <li>将未处理的请求映射为 404；</li>
  *     <li>沿异常 cause 链匹配 {@link ExceptionAdvice} 处理器并渲染结果；</li>
- *     <li>兜底处理 {@link StatusException} 与未知异常。</li>
+ *     <li>兜底处理 {@link StatusException}、{@link com.bkbits.core.exception.ServiceException} 与未知异常。</li>
  * </ul>
  *
- * <p>400、404、405 使用纯文本正文，其余状态码输出 {@link Result} JSON。
- * 响应一旦开始写出，不再覆盖原有内容。</p>
+ * <p>{@link StatusException} 输出 HTTP 状态码与纯文本消息；{@link com.bkbits.core.exception.ServiceException}
+ * 与未知异常输出 {@link Result} JSON。advice 返回的结果中 400、404、405 使用纯文本正文，
+ * 其余状态码输出 JSON。响应一旦开始写出，不再覆盖原有内容。</p>
  *
  * @see ExceptionAdvice
  * @see ExceptionAdviceHandler
@@ -130,7 +131,7 @@ public class ExceptionFilter implements Filter {
                     log.warn("响应已开始，无法返回异常结果", failure);
                     return;
                 }
-                render(ctx, resolveResult(causes));
+                renderFailure(ctx, causes);
             } catch (InterruptedException cancelled) {
                 Thread.currentThread().interrupt();
                 writeStatus(ctx, 499, "请求被取消");
@@ -177,21 +178,13 @@ public class ExceptionFilter implements Filter {
     }
 
     /**
-     * 按由外到内的顺序匹配 advice，未命中时回退到默认结果。
+     * 按由外到内的顺序匹配 advice，未命中时回退到内置兜底处理。
      *
+     * @param ctx    当前请求上下文
      * @param causes 由外到内的异常链
-     * @return 最终响应结果
-     * @throws InterruptedException advice 处理过程中传播的中断
+     * @throws InterruptedException advice 或兜底处理过程中传播的中断
      */
-    private Result<?> resolveResult(List<Throwable> causes) throws InterruptedException {
-        // 提前记录最外层 StatusException，供未匹配 advice 时回退状态码。
-        StatusException status = null;
-        for (Throwable cause : causes) {
-            if (cause instanceof StatusException found) {
-                status = found;
-                break;
-            }
-        }
+    private void renderFailure(Context ctx, List<Throwable> causes) throws InterruptedException {
         for (Throwable cause : causes) {
             ExceptionAdviceHandler handler = findHandler(cause);
             if (handler == null) {
@@ -204,23 +197,49 @@ public class ExceptionFilter implements Filter {
                             handler,
                             cause.getClass().getName(),
                             result.getCode());
-                    return result;
+                    renderResult(ctx, result);
+                    return;
                 }
             } catch (Throwable adviceFailure) {
-                // advice 内部的 Error 或中断同样需要传播，其余失败降级为默认结果。
+                // advice 内部的 Error 或中断同样需要传播，其余失败降级为内置兜底处理。
                 inspectCauses(adviceFailure);
                 log.error("ExceptionHandler {} 处理 {} 时失败", handler, cause.getClass().getName(), adviceFailure);
-                return defaultResult(status);
+                renderFallback(ctx, causes);
+                return;
             }
             // 返回 null 表示交给默认处理，不调用第二个 advice。
             break;
         }
-        if (status != null && status.getCode() >= 400 && status.getCode() < 500) {
-            log.warn("请求未完成，HTTP 状态码 {}：{}", status.getCode(), status.getMessage());
-        } else {
-            log.error("请求处理发生异常", causes.getFirst());
+        renderFallback(ctx, causes);
+    }
+
+    /**
+     * 内置兜底处理：{@link StatusException} 输出 HTTP 状态码与纯文本消息，
+     * {@link com.bkbits.core.exception.ServiceException} 输出 {@link Result} JSON，其余异常输出内部错误 JSON。
+     *
+     * @param ctx    当前请求上下文
+     * @param causes 由外到内的异常链
+     * @throws InterruptedException 序列化过程中出现中断
+     */
+    private void renderFallback(Context ctx, List<Throwable> causes) throws InterruptedException {
+        for (Throwable cause : causes) {
+            if (cause instanceof StatusException status) {
+                if (status.getCode() >= 400 && status.getCode() < 500) {
+                    log.warn("请求未完成，HTTP 状态码 {}：{}", status.getCode(), status.getMessage());
+                } else {
+                    log.error("请求处理发生异常", causes.getFirst());
+                }
+                writeStatus(ctx, status.getCode(), status.getMessage());
+                return;
+            }
+            if (cause instanceof com.bkbits.core.exception.ServiceException service) {
+                log.warn("业务异常，结果码 {}：{}", service.getCode(), service.getMessage());
+                writeJson(ctx, Result.fail(service.getCode(), service.getMessage()));
+                return;
+            }
         }
-        return defaultResult(status);
+        log.error("请求处理发生异常", causes.getFirst());
+        writeJson(ctx, Result.fail(Result.INTERNAL_ERROR, "内部错误"));
     }
 
     /**
@@ -239,16 +258,6 @@ public class ExceptionFilter implements Filter {
         return null;
     }
 
-    /**
-     * 生成默认响应结果：优先沿用 {@link StatusException} 的状态码，否则返回内部错误。
-     *
-     * @param status 异常链中的状态异常，可为 {@code null}
-     * @return 默认响应结果
-     */
-    private static Result<?> defaultResult(StatusException status) {
-        return status == null ? Result.fail(Result.INTERNAL_ERROR, "内部错误")
-                : Result.fail(status.getCode(), status.getMessage());
-    }
 
     /**
      * 判断响应是否已经开始写出，此时不能再修改状态码或正文。
@@ -275,33 +284,45 @@ public class ExceptionFilter implements Filter {
     }
 
     /**
-     * 按结果码渲染响应：400、404、405 输出纯文本，其余输出 JSON。
+     * 渲染 advice 返回的结果：400、404、405 输出纯文本，其余输出 JSON。
      *
      * @param ctx    当前请求上下文
      * @param result 待输出的结果
      * @throws InterruptedException 序列化过程中出现中断
      */
-    private static void render(Context ctx, Result<?> result) throws InterruptedException {
+    private static void renderResult(Context ctx, Result<?> result) throws InterruptedException {
         if (responseStarted(ctx)) {
             return;
         }
         switch (result.getCode()) {
             case 400, 404, 405 -> writeStatus(ctx, result.getCode(), result.getMessage());
-            default -> {
-                String json;
-                try {
-                    json = JsonUtil.stringify(result);
-                } catch (Exception serializationFailure) {
-                    inspectCauses(serializationFailure);
-                    log.error("异常结果序列化失败，结果码 {}", result.getCode(), serializationFailure);
-                    json = INTERNAL_ERROR_JSON;
-                }
-                // 输出失败可能已经写入部分正文，不在此处重试。
-                if (!responseStarted(ctx)) {
-                    ctx.outputAsJson(json);
-                    ctx.setHandled(true);
-                }
-            }
+            default -> writeJson(ctx, result);
+        }
+    }
+
+    /**
+     * 以 JSON 正文写出结果，响应已开始时跳过。
+     *
+     * @param ctx    当前请求上下文
+     * @param result 待输出的结果
+     * @throws InterruptedException 序列化过程中出现中断
+     */
+    private static void writeJson(Context ctx, Result<?> result) throws InterruptedException {
+        if (responseStarted(ctx)) {
+            return;
+        }
+        String json;
+        try {
+            json = JsonUtil.stringify(result);
+        } catch (Exception serializationFailure) {
+            inspectCauses(serializationFailure);
+            log.error("异常结果序列化失败，结果码 {}", result.getCode(), serializationFailure);
+            json = INTERNAL_ERROR_JSON;
+        }
+        // 输出失败可能已经写入部分正文，不在此处重试。
+        if (!responseStarted(ctx)) {
+            ctx.outputAsJson(json);
+            ctx.setHandled(true);
         }
     }
 }

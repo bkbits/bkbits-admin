@@ -1,5 +1,6 @@
 package com.bkbits.util;
 
+import com.bkbits.core.exception.ServiceException;
 import lombok.experimental.UtilityClass;
 import org.noear.solon.core.exception.StatusException;
 
@@ -18,8 +19,8 @@ public class ValidUtil {
     private static final Pattern PATTERN_EMAIL = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final Pattern PATTERN_PHONE = Pattern.compile("^1[3-9]\\d{9}$");
 
-    private void throwException(String message, int code) {
-        throw new StatusException(message, code);
+    private void throwException(int code, String message) {
+        throw new ServiceException(code, message);
     }
 
     /**
@@ -43,7 +44,7 @@ public class ValidUtil {
      */
     public String requireString(String str, String message, int code) {
         if (StringUtil.isBlank(str)) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return str;
     }
@@ -73,7 +74,7 @@ public class ValidUtil {
      */
     public String requireLength(String str, int min, int max, String message, int code) {
         if (str == null || str.length() < min || str.length() > max) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return str;
     }
@@ -88,7 +89,7 @@ public class ValidUtil {
      */
     public <T> T requireNotNull(T obj, String message) {
         if (obj == null) {
-            throwException(message, STATUS_FAIL);
+            throwException(STATUS_FAIL, message);
         }
         return obj;
     }
@@ -104,7 +105,7 @@ public class ValidUtil {
      */
     public <T> T requireNotNull(T obj, String message, int code) {
         if (obj == null) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return obj;
     }
@@ -119,7 +120,7 @@ public class ValidUtil {
      */
     public <T extends Collection<?>> T requireNotEmpty(T coll, String message) {
         if (CollectionUtil.isEmpty(coll)) {
-            throwException(message, STATUS_FAIL);
+            throwException(STATUS_FAIL, message);
         }
         return coll;
     }
@@ -135,7 +136,7 @@ public class ValidUtil {
      */
     public <T extends Collection<?>> T requireNotEmpty(T coll, String message, int code) {
         if (CollectionUtil.isEmpty(coll)) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return coll;
     }
@@ -152,7 +153,7 @@ public class ValidUtil {
      */
     public <T extends Collection<?>> T requireSize(T coll, int min, int max, String message) {
         if (coll == null || coll.size() < min || coll.size() > max) {
-            throwException(message, STATUS_FAIL);
+            throwException(STATUS_FAIL, message);
         }
         return coll;
     }
@@ -170,7 +171,7 @@ public class ValidUtil {
      */
     public <T extends Collection<?>> T requireSize(T coll, int min, int max, String message, int code) {
         if (coll == null || coll.size() < min || coll.size() > max) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return coll;
     }
@@ -185,7 +186,7 @@ public class ValidUtil {
      */
     public <T extends Map<?, ?>> T requireNotEmpty(T map, String message) {
         if (CollectionUtil.isEmpty(map)) {
-            throwException(message, STATUS_FAIL);
+            throwException(STATUS_FAIL, message);
         }
         return map;
     }
@@ -201,7 +202,7 @@ public class ValidUtil {
      */
     public <T extends Map<?, ?>> T requireNotEmpty(T map, String message, int code) {
         if (CollectionUtil.isEmpty(map)) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return map;
     }
@@ -227,7 +228,7 @@ public class ValidUtil {
      */
     public boolean requireTrue(boolean condition, String message, int code) {
         if (!condition) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return condition;
     }
@@ -253,7 +254,7 @@ public class ValidUtil {
      */
     public boolean requireFalse(boolean condition, String message, int code) {
         if (condition) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return condition;
     }
@@ -269,7 +270,7 @@ public class ValidUtil {
      */
     public <T> T requireEquals(Object expected, T actual, String message) {
         if (!Objects.equals(expected, actual)) {
-            throwException(message, STATUS_FAIL);
+            throwException(STATUS_FAIL, message);
         }
         return actual;
     }
@@ -286,7 +287,7 @@ public class ValidUtil {
      */
     public <T> T requireEquals(Object expected, T actual, String message, int code) {
         if (!Objects.equals(expected, actual)) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return actual;
     }
@@ -302,7 +303,7 @@ public class ValidUtil {
      */
     public <T> T requireNotEquals(Object expected, T actual, String message) {
         if (Objects.equals(expected, actual)) {
-            throwException(message, STATUS_FAIL);
+            throwException(STATUS_FAIL, message);
         }
         return actual;
     }
@@ -319,7 +320,7 @@ public class ValidUtil {
      */
     public <T> T requireNotEquals(Object expected, T actual, String message, int code) {
         if (Objects.equals(expected, actual)) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return actual;
     }
@@ -349,7 +350,7 @@ public class ValidUtil {
      */
     public long requireInRange(long value, long min, long max, String message, int code) {
         if (value < min || value > max) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return value;
     }
@@ -377,7 +378,7 @@ public class ValidUtil {
      */
     public String requireMatch(String str, String regex, String message, int code) {
         if (str == null || !str.matches(regex)) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return str;
     }
@@ -403,7 +404,7 @@ public class ValidUtil {
      */
     public String requireEmail(String email, String message, int code) {
         if (email == null || !PATTERN_EMAIL.matcher(email).matches()) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return email;
     }
@@ -429,7 +430,7 @@ public class ValidUtil {
      */
     public String requirePhone(String phone, String message, int code) {
         if (phone == null || !PATTERN_PHONE.matcher(phone).matches()) {
-            throwException(message, code);
+            throwException(code, message);
         }
         return phone;
     }

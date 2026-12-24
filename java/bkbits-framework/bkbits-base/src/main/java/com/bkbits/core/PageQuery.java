@@ -1,12 +1,14 @@
 package com.bkbits.core;
 
-import com.bkbits.util.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.noear.solon.Solon;
 import org.noear.solon.core.exception.StatusException;
 import org.noear.solon.core.handle.Context;
+import org.noear.solon.core.serialize.Serializer;
+import org.noear.solon.serialization.SerializerNames;
 
 import java.io.IOException;
 
@@ -15,6 +17,8 @@ import java.io.IOException;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PageQuery {
+    private static final Serializer<String> serializer = Solon.app().serializers().get(SerializerNames.AT_JSON);
+
     private long page = 1;
     private long pageSize = 10;
 
@@ -66,7 +70,7 @@ public class PageQuery {
         if (page == null && pageSize == null) {
             try {
                 String body = context.body();
-                PageQuery pageQuery = JsonUtil.parse(body, PageQuery.class);
+                PageQuery pageQuery = (PageQuery) serializer.deserialize(body, PageQuery.class);
                 page = pageQuery.getPage();
                 pageSize = pageQuery.getPageSize();
             } catch (IOException e) {

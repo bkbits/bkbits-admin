@@ -16,6 +16,10 @@
             <groupId>com.bkbits</groupId>
             <artifactId>bkbits-base</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.bkbits</groupId>
+            <artifactId>bkbits-utils</artifactId>
+        </dependency>
     </dependencies>
 
 </project>
