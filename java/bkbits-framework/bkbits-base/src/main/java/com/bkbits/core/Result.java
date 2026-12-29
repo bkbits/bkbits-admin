@@ -11,26 +11,10 @@ import java.io.Serializable;
  * @param <T> 业务数据类型
  */
 @Data
-public class Result<T> implements Serializable {
+public class Result<T> implements Serializable, ErrorCodes {
 
     @Serial
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 默认成功状态码
-     */
-    public static final int CODE_SUCCESS = 0;
-
-    /**
-     * 默认失败状态码
-     */
-    public static final int CODE_FAILURE = 699;
-
-
-    /**
-     * 内部错误
-     */
-    public static final int INTERNAL_ERROR = 500;
 
     /**
      * 是否成功

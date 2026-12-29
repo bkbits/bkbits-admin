@@ -9,7 +9,6 @@ import java.util.List;
  * 角色服务。
  */
 public interface RoleService {
-
     /**
      * 按用户编号查询角色。
      *
@@ -27,6 +26,14 @@ public interface RoleService {
      * @return 角色列表
      */
     List<Role> getRolesByUserName(String userName, boolean onlyEnabled);
+
+    /**
+     * 根据id查询角色
+     *
+     * @param id 角色id
+     * @return 角色
+     */
+    Role getById(String id);
 
     /**
      * 新增角色。
@@ -81,7 +88,7 @@ public interface RoleService {
      * @param permissionId 菜单权限编号
      * @param dataScopes   数据域集合
      */
-    void bingRoleDataPermission(String roleId, String permissionId, List<String> dataScopes);
+    void bingRolePermissionDataScopes(String roleId, String permissionId, List<String> dataScopes);
 
     /**
      * 查询指定角色、菜单权限已绑定的数据域。

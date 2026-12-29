@@ -19,18 +19,18 @@ public interface ParamService {
     /**
      * 按参数键查询系统参数。
      *
-     * @param key 参数键
+     * @param id 参数键
      * @return 系统参数；不存在时返回 {@code null}
      */
-    Param getByKey(String key);
+    Param getById(String id);
 
     /**
      * 按参数键查询系统参数。
      *
-     * @param id 参数id
+     * @param key 参数键
      * @return 系统参数；不存在时返回 {@code null}
      */
-    Param getById(String id);
+    Param getByKey(String key);
 
     /**
      * 按参数键获取字符串值。
@@ -90,6 +90,13 @@ public interface ParamService {
      * @param param 待更新的参数信息
      */
     void update(Param param);
+
+    /**
+     * 按编号删除系统参数。
+     *
+     * @param key 参数编号
+     */
+    void removeByKey(String key);
 
     /**
      * 按编号删除系统参数。

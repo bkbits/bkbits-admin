@@ -103,6 +103,17 @@ public class User implements IGenId, ICreateBy, IUpdateBy, ProxyEntityAvailable<
     )
     private List<NotificationRead> notificationReadList;
 
+    @ApiModelProperty("所属部门列表")
+    @Navigate(
+            value = RelationTypeEnum.ManyToMany,
+            mappingClass = UserDeptRel.class,
+            selfProperty = Fields.userId,
+            selfMappingProperty = UserDeptRel.Fields.userId,
+            targetProperty = Dept.Fields.deptId,
+            targetMappingProperty = UserDeptRel.Fields.deptId
+    )
+    private List<Dept> deptList;
+
     @JsonIgnore
     @Override
     public void setId(String id) {

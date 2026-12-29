@@ -3,6 +3,7 @@ package com.bkbits.admin.service.impl;
 import com.bkbits.admin.service.DeptService;
 import com.bkbits.dbo.entity.Dept;
 import com.bkbits.util.CollectionUtil;
+import com.bkbits.util.StringUtil;
 import com.bkbits.util.ValidUtil;
 import com.easy.query.api.proxy.client.EasyEntityQuery;
 import org.noear.solon.annotation.Component;
@@ -18,10 +19,7 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public void add(Dept dept) {
-        ValidUtil.requireNotNull(dept, "部门不能为空");
-        if (easyEntityQuery.insertable(dept).executeRows() != 1) {
-            throw new IllegalStateException("创建部门失败");
-        }
+        easyEntityQuery.insertable(dept).executeRows();
     }
 
     @Override
@@ -36,18 +34,23 @@ public class DeptServiceImpl implements DeptService {
         return CollectionUtil.toTree(
                 easyEntityQuery.queryable(Dept.class)
                         .whereObject(search != null, search)
+                        .orderBy(d -> {
+                            d.sort().asc();
+                            d.deptId().asc();
+                        })
                         .toList()
         );
     }
 
     @Override
     public List<Dept> listByParentId(String parentId) {
+        String parentIdTrim = StringUtil.trim(parentId);
         return easyEntityQuery.queryable(Dept.class)
                 .where(o -> {
-                    if (parentId == null || parentId.isBlank()) {
+                    if (StringUtil.isEmpty(parentIdTrim)) {
                         o.parentId().isNull();
                     } else {
-                        o.parentId().eq(parentId);
+                        o.parentId().eq(parentIdTrim);
                     }
                 })
                 .orderBy(o -> {
@@ -59,8 +62,6 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public void update(Dept dept) {
-        ValidUtil.requireNotNull(dept, "部门不能为空");
-        ValidUtil.requireString(dept.getDeptId(), "部门编号不能为空");
         easyEntityQuery.updatable(dept)
                 .executeRows(1, "更新部门失败");
     }

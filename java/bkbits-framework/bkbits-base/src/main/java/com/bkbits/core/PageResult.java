@@ -15,7 +15,31 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @ToString(callSuper = true)
-public class PageResult<T> extends Result<List<T>> {
+public class PageResult<T> implements ErrorCodes {
+
+    /**
+     * 是否成功
+     */
+    private boolean ok = false;
+
+    /**
+     * 状态码
+     */
+    private int code = Result.CODE_FAILURE;
+
+    /**
+     * 提示信息
+     */
+    private String message;
+
+    /**
+     * 业务数据
+     */
+    private List<T> data;
+
+    /**
+     * 总数据条数
+     */
     private Long total;
 
     /**
@@ -39,7 +63,7 @@ public class PageResult<T> extends Result<List<T>> {
     public static <T> PageResult<T> page(long total, List<T> rows) {
         PageResult<T> result = new PageResult<>();
         result.setOk(true);
-        result.setCode(CODE_SUCCESS);
+        result.setCode(Result.CODE_SUCCESS);
         result.setTotal(total);
         result.setData(rows);
         return result;
@@ -50,8 +74,8 @@ public class PageResult<T> extends Result<List<T>> {
      *
      * @return 失败分页结果，code=500，message=操作失败
      */
-    public static <T> PageResult<T> pageFail() {
-        return pageFail("操作失败");
+    public static <T> PageResult<T> fail() {
+        return fail("操作失败");
     }
 
     /**
@@ -60,8 +84,8 @@ public class PageResult<T> extends Result<List<T>> {
      * @param message 提示信息
      * @return 失败分页结果，code=500
      */
-    public static <T> PageResult<T> pageFail(String message) {
-        return pageFail(CODE_FAILURE, message);
+    public static <T> PageResult<T> fail(String message) {
+        return fail(Result.CODE_FAILURE, message);
     }
 
     /**
@@ -71,7 +95,7 @@ public class PageResult<T> extends Result<List<T>> {
      * @param message 提示信息
      * @return 失败分页结果
      */
-    public static <T> PageResult<T> pageFail(int code, String message) {
+    public static <T> PageResult<T> fail(int code, String message) {
         PageResult<T> result = new PageResult<>();
         result.setOk(false);
         result.setCode(code);

@@ -1,6 +1,6 @@
 package com.bkbits.admin.pojo;
 
-import com.bkbits.dbo.entity.RolePermissionDataScope;
+import com.bkbits.dbo.entity.RolePermissionDataScopeRel;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 角色绑定数据权限参数。
- * {@link RolePermissionDataScope }
+ * {@link RolePermissionDataScopeRel }
  *
  * @author lkq
  * @easy-query-dto schema: request

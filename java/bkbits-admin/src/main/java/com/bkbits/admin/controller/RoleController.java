@@ -12,7 +12,6 @@ import com.bkbits.admin.pojo.RoleUpdateDTO;
 import com.bkbits.admin.pojo.UserQueryDTO;
 import com.bkbits.admin.service.PermissionService;
 import com.bkbits.admin.service.RoleService;
-import com.bkbits.core.PageQuery;
 import com.bkbits.core.PageResult;
 import com.bkbits.core.Result;
 import com.bkbits.dbo.entity.Permission;
@@ -165,7 +164,7 @@ public class RoleController {
     @Mapping("/permissions")
     @SaCheckPermission("admin.role.query")
     public Result<List<Permission>> listPermissions(@ApiParam("角色编号") @Param("roleId") String roleId) {
-        return Result.ok(permissionService.listTreeByRoleId(roleId));
+        return Result.ok(permissionService.listTreeByRoleCodes(roleId));
     }
 
     /**
@@ -196,7 +195,7 @@ public class RoleController {
     @SaCheckPermission("admin.role.bind")
     @Log(value = "分配数据权限", module = "角色管理", type = Log.UPDATE, args = true)
     public Result<Void> bindDataPermissions(@Validated @Body BindDataPermissionsToRoleDTO dto) {
-        roleService.bingRoleDataPermission(dto.getRoleId(), dto.getPermissionId(), dto.getDataScopes());
+        roleService.bingRolePermissionDataScopes(dto.getRoleId(), dto.getPermissionId(), dto.getDataScopes());
         return Result.ok();
     }
 

@@ -1,7 +1,6 @@
 package com.bkbits.dbo.entity;
 
 import com.bkbits.dbo.entity.proxy.UserDeptRelProxy;
-import com.bkbits.orm.IGenId;
 import com.easy.query.core.annotation.Column;
 import com.easy.query.core.annotation.EntityProxy;
 import com.easy.query.core.annotation.Table;
@@ -16,14 +15,12 @@ import lombok.experimental.FieldNameConstants;
 @FieldNameConstants
 @Table
 @EntityProxy
-public class UserDeptRel implements IGenId, ProxyEntityAvailable<UserDeptRel, UserDeptRelProxy> {
-    @ApiModelProperty("主键id")
-    @Column(primaryKey = true)
-    private String id;
-
+public class UserDeptRel implements ProxyEntityAvailable<UserDeptRel, UserDeptRelProxy> {
     @ApiModelProperty("用户id")
+    @Column(primaryKey = true)
     private String userId;
 
     @ApiModelProperty("部门id")
+    @Column(primaryKey = true)
     private String deptId;
 }

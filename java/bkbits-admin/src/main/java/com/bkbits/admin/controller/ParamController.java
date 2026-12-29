@@ -82,7 +82,7 @@ public class ParamController {
     @Mapping("/getById")
     @SaCheckPermission("admin.param.query")
     public Result<ParamVO> getById(@ApiParam("参数键") @Param("id") String id) {
-        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getById(id)));
+        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByKey(id)));
     }
 
     /**

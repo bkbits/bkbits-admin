@@ -20,13 +20,9 @@ import java.time.LocalDateTime;
 @FieldNameConstants
 @Table
 @EntityProxy
-public class Param implements IGenId, ICreateBy, IUpdateBy, ProxyEntityAvailable<Param, ParamProxy> {
-
-    @ApiModelProperty("主键id")
-    @Column(primaryKey = true)
-    private String id;
-
+public class Param implements ICreateBy, IUpdateBy, ProxyEntityAvailable<Param, ParamProxy> {
     @ApiModelProperty(value = "参数键", notes = "标准应以 xx.xx 来命名")
+    @Column(primaryKey = true)
     private String paramKey;
 
     @ApiModelProperty("参数名称")

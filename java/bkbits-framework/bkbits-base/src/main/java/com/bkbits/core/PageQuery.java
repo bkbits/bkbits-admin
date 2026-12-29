@@ -87,10 +87,10 @@ public class PageQuery {
         }
 
         if (page < 1) {
-            throw new StatusException("page参数不正确: page = " + page, 400);
+            throw new StatusException("page参数不正确: page = " + page, ErrorCodes.HTTP_BAD_REQUEST);
         }
         if (pageSize < 1 || pageSize > 100) {
-            throw new StatusException("pageSize参数不正确: pageSize = " + pageSize, 400);
+            throw new StatusException("pageSize参数不正确: pageSize = " + pageSize, ErrorCodes.HTTP_BAD_REQUEST);
         }
 
         return new PageQuery(

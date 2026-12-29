@@ -30,10 +30,10 @@ public interface PermissionService {
     /**
      * 查询指定角色关联的权限树。
      *
-     * @param roleId 角色编号
+     * @param codes 角色编号
      * @return 权限树根节点列表
      */
-    List<Permission> listTreeByRoleId(String roleId);
+    List<Permission> listTreeByRoleCodes(List<String> codes);
 
     /**
      * 新增权限。
@@ -65,11 +65,20 @@ public interface PermissionService {
         removePermissions(Arrays.asList(permissionIds));
     }
 
+
     /**
-     * 查询菜单权限可选的数据域。
+     * 获取权限数据域
      *
-     * @param permissionId 菜单权限编号
-     * @return 数据域列表
+     * @param permissionId 权限id
+     * @return
      */
-    List<DataScopeVO> listDataScopes(String permissionId);
+    List<DataScopeVO> getPermissionDataScopes(String permissionId);
+
+    /**
+     * 绑定数据域到权限
+     *
+     * @param permissionId 权限编号
+     * @param dataScope    数据域
+     */
+    void bindPermissionDataScope(String permissionId, List<String> dataScope);
 }

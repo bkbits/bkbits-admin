@@ -1,7 +1,6 @@
 package com.bkbits.dbo.entity;
 
 import com.bkbits.dbo.entity.proxy.RolePermissionRelProxy;
-import com.bkbits.orm.IGenId;
 import com.easy.query.core.annotation.Column;
 import com.easy.query.core.annotation.EntityProxy;
 import com.easy.query.core.annotation.Table;
@@ -16,15 +15,12 @@ import lombok.experimental.FieldNameConstants;
 @FieldNameConstants
 @Table
 @EntityProxy
-public class RolePermissionRel implements IGenId, ProxyEntityAvailable<RolePermissionRel, RolePermissionRelProxy> {
-
-    @ApiModelProperty("主键id")
-    @Column(primaryKey = true)
-    private String id;
-
+public class RolePermissionRel implements ProxyEntityAvailable<RolePermissionRel, RolePermissionRelProxy> {
     @ApiModelProperty("关联角色id")
+    @Column(primaryKey = true)
     private String roleId;
 
     @ApiModelProperty("关联权限id")
+    @Column(primaryKey = true)
     private String permissionId;
 }

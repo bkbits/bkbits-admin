@@ -71,20 +71,11 @@ public interface UserService {
     PageResult<UserVO> pageUsers(UserQueryDTO query, PageQuery pageQuery);
 
     /**
-     * 查询用户所属部门编号。
-     *
-     * @param userId 用户编号
-     * @return 部门编号；未绑定部门时返回 {@code null}
-     */
-    String getDeptIdByUserId(String userId);
-
-    /**
      * 更新用户。
      *
-     * @param user   待更新的用户信息
-     * @param deptId 部门编号；{@code null} 表示不修改，空字符串表示清空
+     * @param user 待更新的用户信息
      */
-    void update(User user, String deptId);
+    void update(User user);
 
     /**
      * 修改密码

@@ -16,7 +16,7 @@ import lombok.Data;
 @Data
 public class UserQueryDTO {
     @ApiModelProperty("部门id")
-    @EasyWhereCondition(type = EasyWhereCondition.Condition.EQUAL)
+    @EasyWhereCondition(type = EasyWhereCondition.Condition.EQUAL, propName = "deptList.deptId")
     private String deptId;
 
     @ApiModelProperty("用户id")

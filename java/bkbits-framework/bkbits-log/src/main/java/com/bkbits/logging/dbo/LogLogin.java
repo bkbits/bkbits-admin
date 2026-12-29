@@ -9,7 +9,10 @@ import com.easy.query.core.annotation.Table;
 import com.easy.query.core.proxy.ProxyEntityAvailable;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDateTime;
@@ -19,6 +22,9 @@ import java.time.LocalDateTime;
 @Table
 @EntityProxy
 @FieldNameConstants
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class LogLogin implements IGenId, ICreateBy, ProxyEntityAvailable<LogLogin, LogLoginProxy> {
     @ApiModelProperty("日志编号")
     @Column(primaryKey = true)

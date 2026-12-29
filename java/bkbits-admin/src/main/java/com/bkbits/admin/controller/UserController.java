@@ -14,17 +14,13 @@ import com.bkbits.dbo.entity.Role;
 import com.bkbits.dbo.entity.User;
 import com.bkbits.encrypt.IPasswordEncrypt;
 import com.bkbits.logging.annotations.Log;
+import com.bkbits.orm.PageUtil;
 import com.bkbits.util.StringUtil;
+import com.easy.query.api.proxy.client.EasyEntityQuery;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.noear.solon.annotation.Body;
-import org.noear.solon.annotation.Controller;
-import org.noear.solon.annotation.Get;
-import org.noear.solon.annotation.Inject;
-import org.noear.solon.annotation.Mapping;
-import org.noear.solon.annotation.Param;
-import org.noear.solon.annotation.Post;
+import org.noear.solon.annotation.*;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.util.List;
@@ -36,6 +32,8 @@ import java.util.List;
 @Controller
 @Mapping("/api/sys/user")
 public class UserController {
+    @Inject
+    private EasyEntityQuery easyEntityQuery;
 
     @Inject
     private UserService userService;
@@ -72,7 +70,10 @@ public class UserController {
     @Mapping("/query")
     @SaCheckPermission("admin.user.query")
     public PageResult<UserVO> query(UserQueryDTO dto) {
-        return userService.pageUsers(dto, PageQuery.current());
+        return easyEntityQuery.queryable(User.class)
+                .whereObject(dto)
+                .selectAutoInclude(UserVO.class)
+                .toPageResult(PageUtil.current());
     }
 
     /**
@@ -86,7 +87,12 @@ public class UserController {
     @Mapping("/getByUserId")
     @SaCheckPermission("admin.user.query")
     public Result<UserVO> getByUserId(@ApiParam("用户编号") @Param("userId") String userId) {
-        return Result.ok(toVO(userService.getByUserId(userId)));
+        return Result.ok(
+                easyEntityQuery.queryable(User.class)
+                        .whereById(userId)
+                        .selectAutoInclude(UserVO.class)
+                        .singleNotNull("找不到用户")
+        );
     }
 
     /**
@@ -100,35 +106,12 @@ public class UserController {
     @Mapping("/getByUserName")
     @SaCheckPermission("admin.user.query")
     public Result<UserVO> getByUserName(@ApiParam("用户名") @Param("userName") String userName) {
-        return Result.ok(toVO(userService.getByUserName(userName)));
-    }
-
-    /**
-     * 按手机号查询用户。
-     *
-     * @param phone 手机号
-     * @return 用户；不存在时返回 null
-     */
-    @ApiOperation("按手机号查询用户")
-    @Get
-    @Mapping("/getByPhone")
-    @SaCheckPermission("admin.user.query")
-    public Result<UserVO> getByPhone(@ApiParam("手机号") @Param("phone") String phone) {
-        return Result.ok(toVO(userService.getByPhone(phone)));
-    }
-
-    /**
-     * 按邮箱查询用户。
-     *
-     * @param email 邮箱
-     * @return 用户；不存在时返回 null
-     */
-    @ApiOperation("按邮箱查询用户")
-    @Get
-    @Mapping("/getByEmail")
-    @SaCheckPermission("admin.user.query")
-    public Result<UserVO> getByEmail(@ApiParam("邮箱") @Param("email") String email) {
-        return Result.ok(toVO(userService.getByEmail(email)));
+        return Result.ok(
+                easyEntityQuery.queryable(User.class)
+                        .where(u -> u.userName().eq(userName))
+                        .selectAutoInclude(UserVO.class)
+                        .singleNotNull("找不到用户")
+        );
     }
 
     /**
@@ -166,7 +149,7 @@ public class UserController {
     @SaCheckPermission("admin.user.update")
     @Log(value = "编辑用户", module = "用户管理", type = Log.UPDATE)
     public Result<Void> update(@Validated @Body UserUpdateDTO dto) {
-        userService.update(UserMapper.INSTANCE.toUpdateEntity(dto), dto.getDeptId());
+        userService.update(UserMapper.INSTANCE.toUpdateEntity(dto));
         return Result.ok();
     }
 
@@ -250,23 +233,9 @@ public class UserController {
      */
     @ApiOperation("查询用户所有角色")
     @Get
-    @Mapping("/listRoles")
+    @Mapping("/getRolesByUserId")
     @SaCheckPermission("admin.user.bind")
     public Result<List<Role>> listRoles(@ApiParam("用户id") @Param("userId") String userId) {
         return Result.ok(roleService.getRolesByUserId(userId, false));
-    }
-
-    /**
-     * 实体转输出参数，并填充所属部门。
-     *
-     * @param user 用户实体
-     * @return 输出参数；入参为 null 时返回 null
-     */
-    private UserVO toVO(User user) {
-        UserVO vo = UserMapper.INSTANCE.toVO(user);
-        if (vo != null) {
-            vo.setDeptId(userService.getDeptIdByUserId(vo.getUserId()));
-        }
-        return vo;
     }
 }

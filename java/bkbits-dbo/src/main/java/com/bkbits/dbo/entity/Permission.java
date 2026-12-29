@@ -37,10 +37,10 @@ public class Permission implements IGenId, ICreateBy, IUpdateBy, CollectionUtil.
     @ApiModelProperty(value = "权限类型", notes = "D=目录,M=菜单,B=按钮")
     private String type;
 
-    @ApiModelProperty(value = "权限", notes = "权限应该用 '.' 作为分隔符")
-    private String permission;
+    @ApiModelProperty(value = "权限标签名", notes = "对外展示的标签名")
+    private String label;
 
-    @ApiModelProperty("名称")
+    @ApiModelProperty(value = "权限名称", notes = "权限应该用 '.' 作为分隔符")
     private String name;
 
     @ApiModelProperty(value = "路径", notes = "/开头为绝对路径，否则为基于父级权限的相对路径")
@@ -94,4 +94,13 @@ public class Permission implements IGenId, ICreateBy, IUpdateBy, CollectionUtil.
             cascade = CascadeTypeEnum.DELETE
     )
     private List<Role> roleList;
+
+
+    @ApiModelProperty("权限数据域列表")
+    @Navigate(
+            value = RelationTypeEnum.OneToMany,
+            selfProperty = Permission.Fields.id,
+            targetProperty = PermissionDataScope.Fields.permissionId
+    )
+    private List<PermissionDataScope> dataScopeList;
 }

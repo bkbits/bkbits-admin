@@ -1,22 +1,38 @@
 package com.bkbits.admin.service.impl;
 
+import com.bkbits.admin.constants.AuthConstants;
+import com.bkbits.admin.service.AuthService;
+import com.bkbits.admin.service.PermissionService;
 import com.bkbits.admin.service.RoleService;
+import com.bkbits.auth.LoginUtil;
 import com.bkbits.dbo.constants.BaseConstants;
 import com.bkbits.dbo.entity.*;
 import com.bkbits.util.CollectionUtil;
+import com.bkbits.util.ValidUtil;
 import com.easy.query.api.proxy.client.EasyEntityQuery;
 import com.easy.query.core.annotation.EasyQueryTrack;
 import org.noear.solon.annotation.Component;
 import org.noear.solon.annotation.Inject;
+import org.noear.solon.data.annotation.Cache;
+import org.noear.solon.data.annotation.CacheRemove;
 import org.noear.solon.data.annotation.Transaction;
+import org.noear.solon.data.annotation.TransactionAnno;
+import org.noear.solon.data.cache.CacheService;
+import org.noear.solon.data.tran.TranUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class RoleServiceImpl implements RoleService {
+public class RoleServiceImpl implements RoleService, AuthConstants {
     @Inject
     private EasyEntityQuery easyEntityQuery;
+    @Inject
+    private AuthService authService;
+
+    @Inject
+    private RoleServiceImpl selfAOP;
 
     @Override
     public List<Role> getRolesByUserId(String userId, boolean onlyEnabled) {
@@ -32,14 +48,21 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public List<Role> getRolesByUserName(String userName, boolean onlyEnabled) {
+        String userId = easyEntityQuery.queryable(User.class)
+                .where(u -> u.userName().eq(userName))
+                .selectColumn(u -> u.userId())
+                .singleOrNull();
+        if (userId == null) {
+            return Collections.emptyList();
+        }
+        return selfAOP.getRolesByUserId(userId, onlyEnabled);
+    }
+
+    @Override
+    public Role getById(String id) {
         return easyEntityQuery.queryable(Role.class)
-                .where(r -> {
-                    r.userList().any(
-                            u -> u.userName().eq(userName)
-                    );
-                    r.status().eq(onlyEnabled, BaseConstants.STATUS_ENABLED);
-                })
-                .toList();
+                .whereById(id)
+                .singleNotNull("找不到角色: " + id);
     }
 
     @Override
@@ -50,29 +73,51 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public void updateRole(Role role) {
         easyEntityQuery.updatable(role).executeRows(1, "更新角色失败");
+
+        // 将所有相关角色的用户踢下线
+        easyEntityQuery.queryable(UserRoleRel.class)
+                .where(u -> u.roleId().eq(role.getId()))
+                .selectColumn(u -> u.userId())
+                .toList()
+                .forEach(LoginUtil::kickoutByUserId);
     }
 
     @Transaction
-    @EasyQueryTrack
     @Override
     public void removeRoleByIds(List<String> roleIds) {
-        easyEntityQuery.deletable(RolePermissionDataScope.class)
+        //删除所有关联数据
+        easyEntityQuery.deletable(RoleDataScope.class)
                 .allowDeleteStatement(true)
                 .where(r -> r.roleId().in(roleIds))
                 .executeRows();
 
-        List<Role> roles = easyEntityQuery.queryable(Role.class)
-                .include2((context, r) -> {
-                    context.query(r.dataScopeList());
-                    context.query(r.permissionList());
-                    context.query(r.userList());
-                })
-                .where(r -> r.id().in(roleIds))
-                .toList();
+        easyEntityQuery.deletable(RolePermissionDataScopeRel.class)
+                .allowDeleteStatement(true)
+                .where(r -> r.roleId().in(roleIds))
+                .executeRows();
 
-        easyEntityQuery.savable(roles).removeRoot().executeCommand();
+        easyEntityQuery.deletable(UserRoleRel.class)
+                .allowDeleteStatement(true)
+                .where(r -> r.roleId().in(roleIds))
+                .executeRows();
+
+        // 删除本体数据
+        easyEntityQuery.deletable(Role.class)
+                .allowDeleteStatement(true)
+                .where(r -> r.id().in(roleIds))
+                .executeRows(roleIds.size(), "部分角色删除失败，请刷新后重试。");
+
+        // 将所有相关角色的用户踢下线
+        easyEntityQuery.queryable(UserRoleRel.class)
+                .where(u -> u.roleId().in(roleIds))
+                .selectColumn(u -> u.userId())
+                .toList()
+                .forEach(LoginUtil::kickoutByUserId);
+        // 删除所有相关缓存
+        roleIds.forEach(authService::removeRoleCache);
     }
 
+    @CacheRemove(keys = CACHE_PREFIX_AUTH + "user:role:#{userId}")
     @Transaction
     @Override
     public void bingUserRole(String userId, List<String> roleIds) {
@@ -94,6 +139,7 @@ public class RoleServiceImpl implements RoleService {
                 .executeRows();
     }
 
+    @CacheRemove(keys = CACHE_PREFIX_AUTH + "role:permission:#{roleId}")
     @Transaction
     @Override
     public void bindRolePermissions(String roleId, List<String> permissionIds) {
@@ -113,12 +159,25 @@ public class RoleServiceImpl implements RoleService {
                                 .collect(Collectors.toList())
                 )
                 .executeRows();
+        authService.removeRoleCache(roleId);
     }
 
+    @CacheRemove(keys = CACHE_PREFIX_AUTH + "role:pds:#{roleId}:#{permissionId}")
     @Transaction
     @Override
-    public void bingRoleDataPermission(String roleId, String permissionId, List<String> dataScopes) {
-        easyEntityQuery.deletable(RolePermissionDataScope.class)
+    public void bingRolePermissionDataScopes(String roleId, String permissionId, List<String> dataScopes) {
+        List<String> permissionDataScopes = easyEntityQuery.queryable(PermissionDataScope.class)
+                .whereById(ValidUtil.requireString(permissionId, "权限编号不能为空"))
+                .selectColumn(p -> p.dataScope())
+                .toList();
+
+        // 校验所有权限是否都在权限数据域列表内
+        for (String dataScope : dataScopes) {
+            ValidUtil.requireTrue(permissionDataScopes.contains(dataScope), "不合法的数据域: " + dataScope);
+        }
+
+        // 删除原角色针对某个权限绑定的所有数据域
+        easyEntityQuery.deletable(RolePermissionDataScopeRel.class)
                 .allowDeleteStatement(true)
                 .where(r -> {
                     r.roleId().eq(roleId);
@@ -127,13 +186,15 @@ public class RoleServiceImpl implements RoleService {
                 .executeRows();
 
         if (CollectionUtil.isEmpty(dataScopes)) {
+            authService.removeRoleCache(roleId);
             return;
         }
 
+        // 插入新的数据域
         easyEntityQuery.insertable(
                         dataScopes.stream()
                                 .map(dataScope -> {
-                                    RolePermissionDataScope rel = new RolePermissionDataScope();
+                                    RolePermissionDataScopeRel rel = new RolePermissionDataScopeRel();
                                     rel.setRoleId(roleId);
                                     rel.setPermissionId(permissionId);
                                     rel.setDataScope(dataScope);
@@ -142,11 +203,12 @@ public class RoleServiceImpl implements RoleService {
                                 .collect(Collectors.toList())
                 )
                 .executeRows();
+        authService.removeRoleCache(roleId);
     }
 
     @Override
     public List<String> listRoleDataScopes(String roleId, String permissionId) {
-        return easyEntityQuery.queryable(RolePermissionDataScope.class)
+        return easyEntityQuery.queryable(RolePermissionDataScopeRel.class)
                 .where(r -> {
                     r.roleId().eq(roleId);
                     r.permissionId().eq(permissionId);
@@ -155,6 +217,9 @@ public class RoleServiceImpl implements RoleService {
                 .toList();
     }
 
+    @CacheRemove(
+            keys = CACHE_PREFIX_AUTH + "role:ds:#{roleId}"
+    )
     @Transaction
     @Override
     public void bindRoleDataScopes(String roleId, List<String> dataScopeList) {
@@ -176,5 +241,6 @@ public class RoleServiceImpl implements RoleService {
                     )
                     .executeRows();
         }
+        authService.removeRoleCache(roleId);
     }
 }

@@ -3,6 +3,7 @@ package com.bkbits.admin.service.impl;
 import com.bkbits.admin.service.DictService;
 import com.bkbits.dbo.entity.Dict;
 import com.bkbits.dbo.entity.DictValue;
+import com.bkbits.util.CollectionUtil;
 import com.bkbits.util.ValidUtil;
 import com.easy.query.api.proxy.client.EasyEntityQuery;
 import org.noear.solon.annotation.Component;
@@ -16,31 +17,39 @@ import java.util.List;
 @Component
 public class DictServiceImpl implements DictService {
 
-    private static final String CACHE_TAG = "admin:dict";
+    private static final String CACHE_TAG = "AdminDict";
+    private static final String CACHE_PREFIX = "cache:sys:dict:";
 
     @Inject
-    EasyEntityQuery easyEntityQuery;
+    private EasyEntityQuery easyEntityQuery;
+
+    @Inject
+    private DictServiceImpl dictService;
 
     @Override
-    @CacheRemove(tags = CACHE_TAG)
+    @Transaction
     public void add(Dict dict) {
-        ValidUtil.requireNotNull(dict, "系统字典不能为空");
-        ValidUtil.requireEquals(
-                easyEntityQuery.insertable(dict).executeRows(),
-                1,
-                "创建系统字典失败");
+        easyEntityQuery.insertable(dict).executeRows();
+
+        if (CollectionUtil.isNotEmpty(dict.getValueList())) {
+            dict.getValueList().forEach(value -> {
+                value.setDictId(dict.getId());
+            });
+            easyEntityQuery.insertable(dict.getValueList()).executeRows();
+        }
     }
 
     @Override
-    @Cache(key = "admin:dict:${key}", tags = CACHE_TAG, seconds = 3600)
+    @Cache(key = CACHE_PREFIX + "${key}", tags = CACHE_TAG, seconds = 3600)
     public Dict getByKey(String key) {
         return easyEntityQuery.queryable(Dict.class)
+                .include(d -> d.valueList())
                 .where(o -> o.dictKey().eq(ValidUtil.requireString(key, "字典键不能为空")))
                 .singleOrNull();
     }
 
+    @CacheRemove(tags = CACHE_PREFIX + "${dict.dictKey}")
     @Override
-    @CacheRemove(tags = CACHE_TAG)
     public void update(Dict dict) {
         ValidUtil.requireNotNull(dict, "系统字典不能为空");
         easyEntityQuery.updatable(dict)
@@ -48,53 +57,26 @@ public class DictServiceImpl implements DictService {
     }
 
     @Override
-    @Transaction
-    @CacheRemove(tags = CACHE_TAG)
     public void removeById(String id) {
         String checkedId = ValidUtil.requireString(id, "字典编号不能为空");
-        easyEntityQuery.deletable(DictValue.class)
-                .where(o -> o.dictId().eq(checkedId))
-                .executeRows();
+        Dict dict = easyEntityQuery.queryable(Dict.class)
+                .whereById(id)
+                .singleNotNull("删除系统字典失败");
+
+        dictService.removeByKey(checkedId, dict.getDictKey());
+    }
+
+    @Transaction
+    @CacheRemove(tags = CACHE_PREFIX + "${key}")
+    public void removeByKey(String key, String dictId) {
         easyEntityQuery.deletable(Dict.class)
-                .whereById(checkedId)
+                .allowDeleteStatement(true)
+                .whereById(dictId)
                 .executeRows(1, "删除系统字典失败");
-    }
-
-    @Override
-    @CacheRemove(tags = CACHE_TAG)
-    public void addValue(DictValue dictValue) {
-        ValidUtil.requireNotNull(dictValue, "字典值不能为空");
-        easyEntityQuery.insertable(dictValue).executeRows();
-    }
-
-    @Override
-    @Cache(key = "admin:dict:values:${dictKey}", tags = CACHE_TAG, seconds = 3600)
-    public List<DictValue> listValues(String dictKey) {
-        String checkedKey = ValidUtil.requireString(dictKey, "字典键不能为空");
-        return easyEntityQuery.queryable(DictValue.class)
-                .where(o -> o.dict().dictKey().eq(checkedKey))
-                .orderBy(o -> {
-                    o.sort().asc();
-                    o.id().asc();
-                })
-                .toList();
-    }
-
-    @Override
-    @CacheRemove(tags = CACHE_TAG)
-    public void updateValue(DictValue dictValue) {
-        ValidUtil.requireNotNull(dictValue, "字典值不能为空");
-        easyEntityQuery.updatable(dictValue)
-                .executeRows(1, "更新字典值失败");
-    }
-
-    @Override
-    @CacheRemove(tags = CACHE_TAG)
-    public void removeValueById(String id) {
         easyEntityQuery.deletable(DictValue.class)
                 .allowDeleteStatement(true)
-                .whereById(ValidUtil.requireString(id, "字典值编号不能为空"))
-                .executeRows(1, "删除字典值失败");
+                .where(o -> o.dictId().eq(dictId))
+                .executeRows();
     }
 
 }

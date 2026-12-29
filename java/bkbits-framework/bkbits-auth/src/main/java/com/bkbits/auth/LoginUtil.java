@@ -67,6 +67,25 @@ public class LoginUtil {
     }
 
     /**
+     * 按 userId 将对应会话踢下线。
+     *
+     * @param userId 用户id
+     */
+    public void kickoutByUserId(@NotNull String userId) {
+        StpUtil.kickout(userId);
+    }
+
+    /**
+     * 按 userId + device 将对应会话踢下线。
+     *
+     * @param userId 用户id
+     * @param device 登录设备
+     */
+    public void kickoutByUserId(@NotNull String userId, String device) {
+        StpUtil.kickout(userId, device);
+    }
+
+    /**
      * 按 token 将对应会话踢下线。
      *
      * @param token 会话 token

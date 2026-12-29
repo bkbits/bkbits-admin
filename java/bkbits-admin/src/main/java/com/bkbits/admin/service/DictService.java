@@ -38,33 +38,4 @@ public interface DictService {
      * @param id 字典编号
      */
     void removeById(String id);
-
-    /**
-     * 新增字典值。
-     *
-     * @param dictValue 字典值信息
-     */
-    void addValue(DictValue dictValue);
-
-    /**
-     * 查询指定字典下的全部字典值。
-     *
-     * @param dictKey 字典编号
-     * @return 字典值列表
-     */
-    List<DictValue> listValues(String dictKey);
-
-    /**
-     * 更新字典值。
-     *
-     * @param dictValue 待更新的字典值信息
-     */
-    void updateValue(DictValue dictValue);
-
-    /**
-     * 按编号删除字典值。
-     *
-     * @param id 字典值编号
-     */
-    void removeValueById(String id);
 }

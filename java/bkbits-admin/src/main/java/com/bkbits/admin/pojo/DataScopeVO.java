@@ -2,6 +2,8 @@ package com.bkbits.admin.pojo;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 
 /**
@@ -10,6 +12,7 @@ import lombok.Data;
  * @easy-query-dto schema: response
  */
 @Data
+@AllArgsConstructor
 @ApiModel("数据域")
 public class DataScopeVO {
 
