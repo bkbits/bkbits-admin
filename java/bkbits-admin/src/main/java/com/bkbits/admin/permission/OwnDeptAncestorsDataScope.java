@@ -8,8 +8,8 @@ import com.easy.query.core.expression.parser.core.base.WherePredicate;
 import com.easy.query.core.expression.sql.builder.LambdaEntityExpressionBuilder;
 import org.jspecify.annotations.NonNull;
 
-public class ParentDeptDataScope implements IDataScope {
-    public static final String NAME = "ParentDept";
+public class OwnDeptAncestorsDataScope implements IDataScope {
+    public static final String NAME = "OwnDeptAncestors";
 
     @Override
     public String name() {
