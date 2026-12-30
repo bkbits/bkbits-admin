@@ -61,9 +61,7 @@ public interface RoleService {
      *
      * @param roleId 角色编号
      */
-    default void removeRoleById(String roleId) {
-        removeRoleByIds(Collections.singletonList(roleId));
-    }
+    void removeRoleById(String roleId);
 
     /**
      * 为指定用户绑定角色（替换原有绑定）。

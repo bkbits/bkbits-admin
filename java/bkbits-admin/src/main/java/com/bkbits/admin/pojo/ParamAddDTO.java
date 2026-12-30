@@ -18,11 +18,11 @@ import org.noear.solon.validation.annotation.NotNull;
 public class ParamAddDTO {
 
     @ApiModelProperty("参数键")
-    private String paramKey;
+    private String name;
 
     @ApiModelProperty("参数名称")
     @NotBlank
-    private String name;
+    private String label;
 
     @ApiModelProperty("排序")
     @NotNull

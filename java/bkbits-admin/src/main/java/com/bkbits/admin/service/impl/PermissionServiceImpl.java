@@ -94,6 +94,16 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
     }
 
     @Override
+    public List<Permission> listTreeByRoleId(String roleId) {
+        return CollectionUtil.toTree(
+                easyEntityQuery.queryable(Permission.class)
+                        .where(p -> p.roleList().any(r -> r.id().eq(roleId)))
+                        .orderBy(p -> p.id())
+                        .toList()
+        );
+    }
+
+    @Override
     public List<String> getPermissionIdsByRoleId(String roleId) {
         return easyEntityQuery.queryable(Permission.class)
                 .where(p -> p.roleList().any(r -> r.id().eq(roleId)))

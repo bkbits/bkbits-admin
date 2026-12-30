@@ -24,10 +24,10 @@ public class DictServiceImpl implements DictService {
     private EasyEntityQuery easyEntityQuery;
 
     @Inject
-    private DictServiceImpl dictService;
+    private DictServiceImpl aop;
 
-    @Override
     @Transaction
+    @Override
     public void add(Dict dict) {
         easyEntityQuery.insertable(dict).executeRows();
 
@@ -46,8 +46,8 @@ public class DictServiceImpl implements DictService {
                 .singleNotNull("找不到字典");
     }
 
+    @Cache(key = CACHE_PREFIX + "${name}", tags = CACHE_TAG, seconds = 3600)
     @Override
-    @Cache(key = CACHE_PREFIX + "${key}", tags = CACHE_TAG, seconds = 3600)
     public Dict getByName(String name) {
         return easyEntityQuery.queryable(Dict.class)
                 .include(d -> d.valueList())
@@ -55,7 +55,7 @@ public class DictServiceImpl implements DictService {
                 .singleOrNull();
     }
 
-    @CacheRemove(tags = CACHE_PREFIX + "${dict.dictKey}")
+    @CacheRemove(tags = CACHE_PREFIX + "${dict.name}")
     @Override
     public void update(Dict dict) {
         ValidUtil.requireNotNull(dict, "系统字典不能为空");
@@ -70,7 +70,7 @@ public class DictServiceImpl implements DictService {
                 .whereById(dictId)
                 .singleNotNull("删除系统字典失败");
 
-        dictService.removeByKey(checkedId, dict.getName());
+        aop.removeByName(checkedId, dict.getName());
     }
 
     @Override
@@ -99,8 +99,8 @@ public class DictServiceImpl implements DictService {
     }
 
     @Transaction
-    @CacheRemove(tags = CACHE_PREFIX + "${key}")
-    public void removeByKey(String key, String dictId) {
+    @CacheRemove(tags = CACHE_PREFIX + "${name}")
+    public void removeByName(String name, String dictId) {
         easyEntityQuery.deletable(Dict.class)
                 .allowDeleteStatement(true)
                 .whereById(dictId)

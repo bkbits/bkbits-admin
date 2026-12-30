@@ -6,8 +6,8 @@ import com.easy.query.core.expression.parser.core.base.WherePredicate;
 import com.easy.query.core.expression.sql.builder.LambdaEntityExpressionBuilder;
 import org.jspecify.annotations.NonNull;
 
-public class OnlyDeptDataScope implements IDataScope {
-    public static final String NAME = "OnlyDept";
+public class OnlySelfDeptDataScope implements IDataScope {
+    public static final String NAME = "OnlyOwnDept";
 
     @Override
     public String name() {

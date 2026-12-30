@@ -57,29 +57,15 @@ public class ParamController {
     /**
      * 按参数键查询系统参数。
      *
-     * @param paramKey 参数键
+     * @param name 参数键
      * @return 系统参数；不存在时返回 null
      */
     @ApiOperation("按参数键查询系统参数")
     @Get
-    @Mapping("/getByKey")
+    @Mapping("/getByName")
     @SaCheckPermission("admin.param.query")
-    public Result<ParamVO> getByKey(@ApiParam("参数键") @Param("paramKey") String paramKey) {
-        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByName(paramKey)));
-    }
-
-    /**
-     * 按参数键查询系统参数。
-     *
-     * @param id 参数键
-     * @return 系统参数；不存在时返回 null
-     */
-    @ApiOperation("按参数键查询系统参数")
-    @Get
-    @Mapping("/getById")
-    @SaCheckPermission("admin.param.query")
-    public Result<ParamVO> getById(@ApiParam("参数键") @Param("id") String id) {
-        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByName(id)));
+    public Result<ParamVO> getByName(@ApiParam("参数键") @Param("name") String name) {
+        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByName(name)));
     }
 
     /**

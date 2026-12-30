@@ -23,7 +23,7 @@ public interface ParamMapper {
     ParamMapper INSTANCE = Mappers.getMapper(ParamMapper.class);
 
     /**
-     * 新增参数转实体（key 映射为 paramKey）。
+     * 新增参数转实体
      *
      * @param dto 新增参数
      * @return 系统参数实体
@@ -31,7 +31,7 @@ public interface ParamMapper {
     Param toEntity(ParamAddDTO dto);
 
     /**
-     * 更新参数转实体（key 映射为 paramKey）。
+     * 更新参数转实体
      *
      * @param dto 更新参数
      * @return 系统参数实体

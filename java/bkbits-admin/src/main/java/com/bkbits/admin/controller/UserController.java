@@ -159,26 +159,6 @@ public class UserController {
      * @param dto 密码更新参数
      * @return 操作结果
      */
-    @ApiOperation("更新密码")
-    @Post
-    @Mapping("/updateMyPassword")
-    public Result<Void> updateMyPassword(@Validated @Body UserUpdateMyPasswordDTO dto) {
-        String userId = LoginUtil.getLoginUserId();
-        User user = userService.getByUserId(userId);
-        if (!passwordEncrypt.match(dto.getOldPassword(), user.getPassword())) {
-            return Result.fail("原密码错误");
-        }
-
-        userService.updatePassword(userId, dto.getPassword());
-        return Result.ok();
-    }
-
-    /**
-     * 更新当前登录用户密码。
-     *
-     * @param dto 密码更新参数
-     * @return 操作结果
-     */
     @ApiOperation("重置密码")
     @SaCheckPermission("admin.user.resetPassword")
     @Post

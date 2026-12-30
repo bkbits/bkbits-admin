@@ -52,15 +52,19 @@ public class ParamServiceImpl implements ParamService {
      * 按参数键查询参数值，不存在时返回 null。
      */
     private String getStringOrNull(String name) {
-        return getByName(name).getValue();
+        Param param = getByName(name);
+        if (param == null) {
+            return null;
+        }
+        return param.getValue();
     }
 
     /**
      * 按参数键查询并解析为指定类型，值缺失或解析失败时返回默认值。
      */
     private <T> T getAndParse(String name, T defaultValue, Function<String, T> parser) {
-        String value = paramService.getStringOrNull(name);
-        if (StringUtil.isEmpty(value)) {
+        String value = StringUtil.trim(paramService.getStringOrNull(name));
+        if (StringUtil.isBlank(value)) {
             return defaultValue;
         }
 

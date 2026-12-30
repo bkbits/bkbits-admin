@@ -44,6 +44,14 @@ public interface PermissionService {
     List<Permission> listTreeByRoleCodes(List<String> codes);
 
     /**
+     * 查询角色所有权限树
+     *
+     * @param roleId 角色id
+     * @return
+     */
+    List<Permission> listTreeByRoleId(String roleId);
+
+    /**
      * 查询角色包含的所有权限(包括被禁用的)
      *
      * @param roleId 角色id

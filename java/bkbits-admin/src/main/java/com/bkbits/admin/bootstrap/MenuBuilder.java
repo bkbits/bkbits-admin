@@ -20,7 +20,7 @@ import java.util.Map;
  *         .dir().label("系统管理").permission("admin.sys").path("/sys")
  *             .menu().label("菜单管理").permission("admin.sys.menu").component("System/Menu").path("menu")
  *                 .btn().label("菜单查询").permission("admin.sys.menu.query")
- *                     .data().dataScope("OnlySelfDept")
+ *                     .data().dataScope(OnlyOwnDeptDataScope.NAME)
  *                 .end()
  *             .end()
  *         .end()
@@ -31,7 +31,7 @@ import java.util.Map;
  *
  * <p>节点语义：{@code dir=目录(D)}、{@code menu=菜单(M)}、{@code btn=按钮(B)}，节点默认启用；
  * {@code data=数据域}，挂接在查询按钮（{@code xx.query}）之下（权限类型见 {@link BaseConstants#PERMISSION_DIRECTORY}
- * 等常量）。{@code btn} 与 {@code data} 为叶节点，无需 {@code end()} 闭合，
+ * 等常量），数据域标识统一取 {@code com.bkbits.admin.permission} 包下各实现的 {@code NAME} 常量。{@code btn} 与 {@code data} 为叶节点，无需 {@code end()} 闭合，
  * 新建兄弟节点或调用 {@code end()} 时自动收尾；{@code end()} 只用于结束（或略过）目录/菜单层级。
  *
  * <p>树结构通过 {@link Permission#getChildren()} 嵌套表达；节点 id 与 parentId 外键由持久化层

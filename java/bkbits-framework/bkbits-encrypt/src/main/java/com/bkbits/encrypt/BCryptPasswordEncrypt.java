@@ -157,12 +157,6 @@ public class BCryptPasswordEncrypt implements IPasswordEncrypt {
         return publicKeyStr;
     }
 
-    @Override
-    public @NonNull PasswordCheckResult checkPassword(@NonNull String password) {
-
-        return null;
-    }
-
     /**
      * 生成 RSA 密钥对（2048 位）。
      *

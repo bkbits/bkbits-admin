@@ -58,26 +58,26 @@ public class DictController {
      * @param dictId 字典键
      * @return 字典；不存在时返回 null
      */
-    @ApiOperation("按字典键查询字典")
+    @ApiOperation("按字典编号查询字典")
     @Get
     @Mapping("/getById")
     @SaCheckPermission("admin.dict.query")
-    public Result<DictVO> getById(@ApiParam("字典键") @Param("dictKey") String dictId) {
+    public Result<DictVO> getById(@ApiParam("字典键") @Param("id") String dictId) {
         return Result.ok(DictMapper.INSTANCE.toDictVO(dictService.getById(dictId)));
     }
 
     /**
      * 按字典键查询字典及其字典值。
      *
-     * @param dictKey 字典键
+     * @param name 字典键
      * @return 字典；不存在时返回 null
      */
     @ApiOperation("按字典键查询字典")
     @Get
-    @Mapping("/getByKey")
+    @Mapping("/getByName")
     @SaCheckPermission("admin.dict.query")
-    public Result<DictVO> getByKey(@ApiParam("字典键") @Param("dictKey") String dictKey) {
-        return Result.ok(DictMapper.INSTANCE.toDictVO(dictService.getByName(dictKey)));
+    public Result<DictVO> getByName(@ApiParam("字典键名") @Param("name") String name) {
+        return Result.ok(DictMapper.INSTANCE.toDictVO(dictService.getByName(name)));
     }
 
 

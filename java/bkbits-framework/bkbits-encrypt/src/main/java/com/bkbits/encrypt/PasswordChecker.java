@@ -78,7 +78,7 @@ public class PasswordChecker {
         }
         int classes = (lower ? 1 : 0) + (upper ? 1 : 0) + (number ? 1 : 0) + (special ? 1 : 0);
         if (classes < complex) {
-            return fail("密码复杂度不足，至少需要 " + complex + " 种字符");
+            return fail("密码复杂度不足，至少需要大小写字母、数字、符号中的 " + complex + " 种组合");
         }
         return ok();
     }

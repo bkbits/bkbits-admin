@@ -16,15 +16,11 @@ import java.time.LocalDateTime;
 @Data
 @ApiModel("系统参数输出参数")
 public class ParamVO {
-
-    @ApiModelProperty("参数编号")
-    private String id;
-
     @ApiModelProperty("参数键")
-    private String paramKey;
+    private String name;
 
     @ApiModelProperty("参数名称")
-    private String name;
+    private String label;
 
     @ApiModelProperty("排序")
     private Integer sort;

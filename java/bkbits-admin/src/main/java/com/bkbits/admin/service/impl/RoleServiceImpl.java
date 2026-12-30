@@ -117,6 +117,11 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
         roleIds.forEach(authService::removeRoleCache);
     }
 
+    @Override
+    public void removeRoleById(String roleId) {
+        selfAOP.removeRoleByIds(Collections.singletonList(roleId));
+    }
+
     @CacheRemove(keys = CACHE_PREFIX_AUTH + "user:role:#{userId}")
     @Transaction
     @Override

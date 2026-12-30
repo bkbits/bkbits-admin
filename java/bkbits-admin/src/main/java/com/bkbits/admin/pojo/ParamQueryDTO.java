@@ -17,12 +17,12 @@ import lombok.Data;
 public class ParamQueryDTO {
 
     @ApiModelProperty("参数键")
-    @EasyWhereCondition(propName = "paramKey")
-    private String paramKey;
+    @EasyWhereCondition
+    private String name;
 
     @ApiModelProperty("参数名称")
     @EasyWhereCondition
-    private String name;
+    private String label;
 
     @ApiModelProperty(value = "参数类型", notes = "S=系统参数,U=用户参数")
     @EasyWhereCondition(type = EasyWhereCondition.Condition.EQUAL)

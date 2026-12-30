@@ -19,6 +19,7 @@ import com.bkbits.dbo.constants.BaseConstants;
 import com.bkbits.dbo.entity.User;
 import com.bkbits.encrypt.IPasswordEncrypt;
 import com.bkbits.encrypt.PasswordCheckResult;
+import com.bkbits.encrypt.PasswordChecker;
 import com.bkbits.logging.constants.LogConstants;
 import com.bkbits.logging.dbo.LogLogin;
 import com.bkbits.logging.util.LogUtil;
@@ -225,10 +226,17 @@ public class AuthController implements AdminParamConstants, BaseConstants {
     @Get
     @Mapping("/modifyMyPasswordDTO")
     public Result<?> modifyMyPassword(@Body ModifyMyPasswordDTO modifyMyPasswordDTO) {
+        // 获取密码复杂度设置
+        int complex = paramService.getInt(ParamConstants.PARAM_SYS_PASSWORD_LEVEL, 3);
+        complex = Math.clamp(complex, 0, 4);
+
         String oldPwd = passwordEncrypt.decrypt(modifyMyPasswordDTO.getOldPassword());
         String newPwd = passwordEncrypt.decrypt(modifyMyPasswordDTO.getNewPassword());
 
-        PasswordCheckResult result = passwordEncrypt.checkPassword(newPwd);
+        PasswordCheckResult result = PasswordChecker.builder()
+                .complex(complex)
+                .build()
+                .check(newPwd);
         if (!result.isOk()) { //新密码不符合规范
             return Result.fail(result.getMessage());
         }

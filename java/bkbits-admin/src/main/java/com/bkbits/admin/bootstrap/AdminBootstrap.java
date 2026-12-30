@@ -1,6 +1,10 @@
 package com.bkbits.admin.bootstrap;
 
 import com.bkbits.admin.AdminParamConstants;
+import com.bkbits.admin.permission.OnlyOwnDeptDataScope;
+import com.bkbits.admin.permission.OnlySelfDataScope;
+import com.bkbits.admin.permission.OwnDeptAncestorsDataScope;
+import com.bkbits.admin.permission.OwnDeptChildrenDataScope;
 import com.bkbits.admin.pojo.DataScopeVO;
 import com.bkbits.dbo.constants.BaseConstants;
 import com.bkbits.dbo.entity.*;
@@ -47,10 +51,10 @@ public class AdminBootstrap {
 
                     .menu().label("部门管理").permission("admin.dept").path("dept").component("System/Dept")
                         .btn().label("部门查询").permission("admin.dept.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("部门新增").permission("admin.dept.add")
                         .btn().label("部门编辑").permission("admin.dept.update")
                         .btn().label("部门删除").permission("admin.dept.remove")
@@ -58,10 +62,10 @@ public class AdminBootstrap {
 
                     .menu().label("用户管理").permission("admin.user").path("user").component("System/User")
                         .btn().label("用户查询").permission("admin.user.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("用户新增").permission("admin.user.add")
                         .btn().label("用户编辑").permission("admin.user.update")
                         .btn().label("用户删除").permission("admin.user.remove")
@@ -72,10 +76,10 @@ public class AdminBootstrap {
 
                     .menu().label("角色管理").permission("admin.role").path("role").component("System/Role")
                         .btn().label("角色查询").permission("admin.role.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("角色新增").permission("admin.role.add")
                         .btn().label("角色编辑").permission("admin.role.update")
                         .btn().label("角色删除").permission("admin.role.remove")
@@ -84,10 +88,10 @@ public class AdminBootstrap {
 
                     .menu().label("菜单管理").permission("admin.permission").path("permission").component("System/Permission")
                         .btn().label("菜单查询").permission("admin.permission.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("菜单新增").permission("admin.permission.add")
                         .btn().label("菜单编辑").permission("admin.permission.update")
                         .btn().label("菜单删除").permission("admin.permission.remove")
@@ -95,10 +99,10 @@ public class AdminBootstrap {
 
                     .menu().label("字典管理").permission("admin.dict").path("dict").component("System/Dict")
                         .btn().label("字典查询").permission("admin.dict.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("字典新增").permission("admin.dict.add")
                         .btn().label("字典编辑").permission("admin.dict.update")
                         .btn().label("字典删除").permission("admin.dict.remove")
@@ -106,10 +110,10 @@ public class AdminBootstrap {
 
                     .menu().label("参数管理").permission("admin.param").path("param").component("System/Param")
                         .btn().label("参数查询").permission("admin.param.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("参数新增").permission("admin.param.add")
                         .btn().label("参数编辑").permission("admin.param.update")
                         .btn().label("参数删除").permission("admin.param.remove")
@@ -117,28 +121,28 @@ public class AdminBootstrap {
 
                     .menu().label("登录日志").permission("admin.loginLog").path("loginLog").component("System/LoginLog")
                         .btn().label("登录日志查询").permission("admin.loginLog.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("登录日志删除").permission("admin.loginLog.remove")
                     .end()
 
                     .menu().label("操作日志").permission("admin.operLog").path("operLog").component("System/OperLog")
                         .btn().label("操作日志查询").permission("admin.operLog.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("操作日志删除").permission("admin.operLog.remove")
                     .end()
 
                     .menu().label("通知管理").permission("admin.notification").path("notification").component("System/Notification")
                         .btn().label("通知查询").permission("admin.notification.query")
-                            .data().dataScope("OnlySelfDept") // 仅自身部门
-                            .data().dataScope("ChildDept") // 子部门
-                            .data().dataScope("ParentDept") // 父部门
-                            .data().dataScope("OnlySelf") // 仅自身
+                            .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
+                            .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
+                            .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
+                            .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
                         .btn().label("通知新增").permission("admin.notification.add")
                         .btn().label("通知编辑").permission("admin.notification.update")
                         .btn().label("通知删除").permission("admin.notification.remove")

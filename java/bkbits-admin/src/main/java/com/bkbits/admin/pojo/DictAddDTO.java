@@ -18,11 +18,11 @@ import org.noear.solon.validation.annotation.NotNull;
 public class DictAddDTO {
     @ApiModelProperty("字典键")
     @NotEmpty
-    private String dictKey;
+    private String name;
 
     @ApiModelProperty("字典名称")
     @NotEmpty
-    private String name;
+    private String label;
 
     @ApiModelProperty("排序")
     @NotNull

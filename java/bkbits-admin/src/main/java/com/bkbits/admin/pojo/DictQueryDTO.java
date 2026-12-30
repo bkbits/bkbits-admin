@@ -17,11 +17,11 @@ import lombok.Data;
 public class DictQueryDTO {
     @ApiModelProperty("字典键")
     @EasyWhereCondition
-    private String dictKey;
+    private String name;
 
     @ApiModelProperty("字典名称")
     @EasyWhereCondition
-    private String name;
+    private String label;
 
     @ApiModelProperty(value = "字典类型", notes = "S=系统字典,U=用户字典")
     @EasyWhereCondition(type = EasyWhereCondition.Condition.EQUAL)

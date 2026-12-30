@@ -1,7 +1,5 @@
 package com.bkbits.admin.pojo;
 
-import com.bkbits.dbo.entity.Dept;
-import com.bkbits.dbo.entity.Role;
 import com.easy.query.core.annotation.Navigate;
 import com.easy.query.core.enums.RelationTypeEnum;
 import io.swagger.annotations.ApiModel;
@@ -60,9 +58,43 @@ public class UserVO {
 
     @ApiModelProperty("所属部门列表")
     @Navigate(value = RelationTypeEnum.ManyToMany)
-    private List<Dept> deptList;
+    private List<InternalDept> deptList;
 
     @ApiModelProperty("用户角色列表")
     @Navigate(value = RelationTypeEnum.ManyToMany)
-    private List<Role> roleList;
+    private List<InternalRole> roleList;
+
+
+    /**
+     * {@link com.bkbits.dbo.entity.Dept}
+     **/
+    @Data
+    public static class InternalDept {
+        @ApiModelProperty("部门编号")
+        private String deptId;
+        @ApiModelProperty(value = "父级部门编号", notes = "为空表示顶级部门")
+        private String parentId;
+        @ApiModelProperty("部门名称")
+        private String name;
+        @ApiModelProperty(value = "状态", notes = "E=启用,D=禁用")
+        private String status;
+    }
+
+
+    /**
+     * {@link com.bkbits.dbo.entity.Role}
+     **/
+    @Data
+    public static class InternalRole {
+        @ApiModelProperty("主键id")
+        private String id;
+        @ApiModelProperty("角色代码")
+        private String code;
+        @ApiModelProperty("角色名")
+        private String name;
+        @ApiModelProperty("排序")
+        private Integer sort;
+        @ApiModelProperty(value = "状态", notes = "E=启用,D=禁用")
+        private String status;
+    }
 }

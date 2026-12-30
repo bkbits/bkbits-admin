@@ -24,10 +24,10 @@ public class DictVO {
     private String id;
 
     @ApiModelProperty("字典键")
-    private String dictKey;
+    private String name;
 
     @ApiModelProperty("字典名称")
-    private String name;
+    private String label;
 
     @ApiModelProperty("排序")
     private Integer sort;
