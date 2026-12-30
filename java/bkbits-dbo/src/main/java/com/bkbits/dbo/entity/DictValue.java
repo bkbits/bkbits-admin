@@ -28,10 +28,10 @@ public class DictValue implements IGenId, ProxyEntityAvailable<DictValue, DictVa
     private String dictId;
 
     @ApiModelProperty("值键")
-    private String valueKey;
+    private String name;
 
     @ApiModelProperty("值名称")
-    private String name;
+    private String label;
 
     @ApiModelProperty("排序")
     private Integer sort;

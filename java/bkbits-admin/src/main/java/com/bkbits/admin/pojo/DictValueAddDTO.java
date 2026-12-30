@@ -22,11 +22,11 @@ public class DictValueAddDTO {
 
     @ApiModelProperty("值键")
     @NotBlank
-    private String valueKey;
+    private String name;
 
     @ApiModelProperty("值名称")
     @NotBlank
-    private String name;
+    private String label;
 
     @ApiModelProperty("排序")
     @NotNull

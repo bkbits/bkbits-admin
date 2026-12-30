@@ -12,8 +12,6 @@ public @interface Log {
     String INSERT = "新增";
     String UPDATE = "更新";
     String DELETE = "删除";
-    String LOGIN = "登录";
-    String LOGOUT = "注销";
 
     String value();
 
@@ -21,7 +19,7 @@ public @interface Log {
 
     String type() default UNKNOWN;
 
-    boolean args() default false;
+    boolean args() default true;
 
     boolean result() default false;
 

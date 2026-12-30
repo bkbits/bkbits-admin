@@ -2,16 +2,11 @@ package com.bkbits.admin.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.bkbits.admin.mapper.PermissionMapper;
-import com.bkbits.admin.pojo.BindDataPermissionsToRoleDTO;
-import com.bkbits.admin.pojo.BindDataScopesToRoleDTO;
-import com.bkbits.admin.pojo.BindPermissionsToRoleDTO;
-import com.bkbits.admin.pojo.IdDTO;
-import com.bkbits.admin.pojo.RoleAddDTO;
-import com.bkbits.admin.pojo.RoleQueryDTO;
-import com.bkbits.admin.pojo.RoleUpdateDTO;
-import com.bkbits.admin.pojo.UserQueryDTO;
+import com.bkbits.admin.pojo.*;
 import com.bkbits.admin.service.PermissionService;
 import com.bkbits.admin.service.RoleService;
+import com.bkbits.admin.service.UserService;
+import com.bkbits.core.PageQuery;
 import com.bkbits.core.PageResult;
 import com.bkbits.core.Result;
 import com.bkbits.dbo.entity.Permission;
@@ -41,6 +36,8 @@ import java.util.List;
 @Controller
 @Mapping("/api/sys/role")
 public class RoleController {
+    @Inject
+    private UserService userService;
 
     @Inject
     private RoleService roleService;
@@ -135,22 +132,15 @@ public class RoleController {
     /**
      * 分页查询角色绑定的用户。
      *
-     * @param roleId 角色编号
-     * @param dto    用户查询参数
+     * @param dto 查询参数
      * @return 分页结果
      */
     @ApiOperation("分页查询角色绑定的用户")
     @Get
-    @Mapping("/users")
+    @Mapping("/getUsers")
     @SaCheckPermission("admin.role.query")
-    public PageResult<User> listUsers(
-            @ApiParam("角色编号") @Param("roleId") String roleId,
-            UserQueryDTO dto) {
-        return easyEntityQuery.queryable(User.class)
-                .where(u -> u.roleList().any(r -> r.id().eq(roleId)))
-                .whereObject(dto)
-                .orderBy(u -> u.createTime().desc())
-                .toPageResult(PageUtil.current());
+    public PageResult<UserVO> listUsers(UserQueryRoleIdDTO dto) {
+        return userService.pageUsers(dto, PageQuery.current());
     }
 
     /**
@@ -164,7 +154,7 @@ public class RoleController {
     @Mapping("/permissions")
     @SaCheckPermission("admin.role.query")
     public Result<List<Permission>> listPermissions(@ApiParam("角色编号") @Param("roleId") String roleId) {
-        return Result.ok(permissionService.listTreeByRoleCodes(roleId));
+        return Result.ok(permissionService.listTree(roleId));
     }
 
     /**

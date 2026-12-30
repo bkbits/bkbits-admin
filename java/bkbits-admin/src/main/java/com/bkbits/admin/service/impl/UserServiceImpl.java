@@ -11,6 +11,7 @@ import com.bkbits.dbo.entity.UserDeptRel;
 import com.bkbits.dbo.entity.UserRoleRel;
 import com.bkbits.encrypt.IPasswordEncrypt;
 import com.bkbits.orm.EasyPager;
+import com.bkbits.orm.PageUtil;
 import com.bkbits.util.StringUtil;
 import com.bkbits.util.ValidUtil;
 import com.easy.query.api.proxy.client.EasyEntityQuery;
@@ -97,10 +98,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public PageResult<UserVO> pageUsers(UserQueryDTO query, PageQuery pageQuery) {
-        PageQuery checkedPage = ValidUtil.requireNotNull(pageQuery, "分页参数不能为空");
-        UserQueryDTO condition = query == null ? new UserQueryDTO() : query;
-
-
+        return easyEntityQuery.queryable(User.class)
+                .whereObject(query)
+                .orderBy(u -> u.userId().desc())
+                .selectAutoInclude(UserVO.class)
+                .toPageResult(PageUtil.of(pageQuery.getPage(), pageQuery.getPageSize()));
     }
 
     @Override

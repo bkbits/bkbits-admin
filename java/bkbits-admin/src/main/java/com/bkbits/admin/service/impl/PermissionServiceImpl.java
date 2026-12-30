@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
 @Component
 public class PermissionServiceImpl implements PermissionService, BaseConstants, AuthConstants {
     private final Map<String, String> dataScopeNameMap;
+    @Inject
+    private final List<IDataScope> dataScopeList;
 
     @Inject
     private EasyEntityQuery easyEntityQuery;
@@ -36,6 +38,7 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
     private AuthService authService;
 
     public PermissionServiceImpl(@Inject List<IDataScope> dataScopeList) {
+        this.dataScopeList = dataScopeList;
         Map<String, String> dataScopeMap = new LinkedHashMap<>();
         for (IDataScope dataScope : dataScopeList) {
             dataScopeMap.put(dataScope.name(), dataScope.display());
@@ -48,6 +51,21 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
         return easyEntityQuery.queryable(Permission.class)
                 .whereById(id)
                 .singleNotNull("权限不存在");
+    }
+
+    @Override
+    public List<Permission> listTreeByUserId(String userId) {
+        return CollectionUtil.toTree(
+                easyEntityQuery.queryable(Permission.class)
+                        .where(p -> {
+                            p.status().eq(STATUS_ENABLED);
+                            p.roleList().any(r -> {
+                                r.userList().any(u -> u.userId().eq(userId));
+                            });
+                        })
+                        .distinct() //去重
+                        .toList()
+        );
     }
 
     @Override
@@ -73,6 +91,14 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
                         .distinct()
                         .toList()
         );
+    }
+
+    @Override
+    public List<String> getPermissionIdsByRoleId(String roleId) {
+        return easyEntityQuery.queryable(Permission.class)
+                .where(p -> p.roleList().any(r -> r.id().eq(roleId)))
+                .selectColumn(p -> p.id())
+                .toList();
     }
 
     @Override
@@ -154,6 +180,14 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
 
         // 清空所有角色缓存，重新获取相关缓存
         authService.clearRoleCache();
+    }
+
+    @Override
+    public List<DataScopeVO> getAllDataScopes() {
+        return dataScopeList
+                .stream()
+                .map(ds -> new DataScopeVO(ds.name(), ds.display()))
+                .collect(Collectors.toList());
     }
 
     @Override

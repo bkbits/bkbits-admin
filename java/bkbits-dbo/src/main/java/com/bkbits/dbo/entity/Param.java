@@ -2,7 +2,6 @@ package com.bkbits.dbo.entity;
 
 import com.bkbits.dbo.entity.proxy.ParamProxy;
 import com.bkbits.orm.ICreateBy;
-import com.bkbits.orm.IGenId;
 import com.bkbits.orm.IUpdateBy;
 import com.easy.query.core.annotation.Column;
 import com.easy.query.core.annotation.EntityProxy;
@@ -23,10 +22,10 @@ import java.time.LocalDateTime;
 public class Param implements ICreateBy, IUpdateBy, ProxyEntityAvailable<Param, ParamProxy> {
     @ApiModelProperty(value = "参数键", notes = "标准应以 xx.xx 来命名")
     @Column(primaryKey = true)
-    private String paramKey;
+    private String name;
 
     @ApiModelProperty("参数名称")
-    private String name;
+    private String label;
 
     @ApiModelProperty("排序")
     private Integer sort;

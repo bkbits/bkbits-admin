@@ -27,55 +27,55 @@ public interface ParamService {
     /**
      * 按参数键查询系统参数。
      *
-     * @param key 参数键
+     * @param name 参数键
      * @return 系统参数；不存在时返回 {@code null}
      */
-    Param getByKey(String key);
+    Param getByName(String name);
 
     /**
      * 按参数键获取字符串值。
      *
-     * @param key          参数键
+     * @param name          参数键
      * @param defaultValue 默认值；参数不存在或值为空时返回
      * @return 参数值字符串；参数不存在或值为空时返回默认值
      */
-    String getString(String key, String defaultValue);
+    String getString(String name, String defaultValue);
 
     /**
      * 按参数键获取 int 值。
      *
-     * @param key          参数键
+     * @param name          参数键
      * @param defaultValue 默认值；参数不存在或格式非法时返回
      * @return 参数值转换后的 int；参数不存在或格式非法时返回默认值
      */
-    int getInt(String key, int defaultValue);
+    int getInt(String name, int defaultValue);
 
     /**
      * 按参数键获取 long 值。
      *
-     * @param key          参数键
+     * @param name          参数键
      * @param defaultValue 默认值；参数不存在或格式非法时返回
      * @return 参数值转换后的 long；参数不存在或格式非法时返回默认值
      */
-    long getLong(String key, long defaultValue);
+    long getLong(String name, long defaultValue);
 
     /**
      * 按参数键获取 double 值。
      *
-     * @param key          参数键
+     * @param name          参数键
      * @param defaultValue 默认值；参数不存在或格式非法时返回
      * @return 参数值转换后的 double；参数不存在或格式非法时返回默认值
      */
-    double getDouble(String key, double defaultValue);
+    double getDouble(String name, double defaultValue);
 
     /**
      * 按参数键获取 boolean 值。
      *
-     * @param key          参数键
+     * @param name          参数键
      * @param defaultValue 默认值；参数不存在或格式非法时返回
      * @return 参数值转换后的 boolean；参数不存在或格式非法时返回默认值
      */
-    boolean getBoolean(String key, boolean defaultValue);
+    boolean getBoolean(String name, boolean defaultValue);
 
     /**
      * 查询全部系统参数。
@@ -94,9 +94,9 @@ public interface ParamService {
     /**
      * 按编号删除系统参数。
      *
-     * @param key 参数编号
+     * @param name 参数编号
      */
-    void removeByKey(String key);
+    void removeByName(String name);
 
     /**
      * 按编号删除系统参数。

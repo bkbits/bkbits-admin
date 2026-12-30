@@ -3,23 +3,31 @@ package com.bkbits.admin.controller;
 import cn.dev33.satoken.annotation.SaIgnore;
 import com.bkbits.admin.AdminParamConstants;
 import com.bkbits.admin.config.BkbitsAdminProperties;
+import com.bkbits.admin.constants.ParamConstants;
 import com.bkbits.admin.pojo.LoginDTO;
+import com.bkbits.admin.pojo.LoginInfoVO;
+import com.bkbits.admin.pojo.ModifyMyPasswordDTO;
 import com.bkbits.admin.pojo.RegisterDTO;
 import com.bkbits.admin.service.ParamService;
+import com.bkbits.admin.service.PermissionService;
 import com.bkbits.admin.service.UserService;
 import com.bkbits.auth.LoginUser;
 import com.bkbits.auth.LoginUtil;
+import com.bkbits.core.ErrorCodes;
 import com.bkbits.core.Result;
 import com.bkbits.dbo.constants.BaseConstants;
 import com.bkbits.dbo.entity.User;
 import com.bkbits.encrypt.IPasswordEncrypt;
-import com.bkbits.logging.annotations.Log;
+import com.bkbits.encrypt.PasswordCheckResult;
+import com.bkbits.logging.constants.LogConstants;
 import com.bkbits.logging.dbo.LogLogin;
 import com.bkbits.logging.util.LogUtil;
 import com.bkbits.util.StringUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.noear.solon.annotation.*;
+import org.noear.solon.core.exception.StatusException;
 import org.noear.solon.core.handle.Context;
 import org.noear.solon.validation.annotation.Validated;
 
@@ -28,11 +36,11 @@ import java.time.LocalDateTime;
 /**
  * 认证控制器。
  */
+@Slf4j
 @Api("认证接口")
 @Controller
 @Mapping("/api")
 public class AuthController implements AdminParamConstants, BaseConstants {
-
     @Inject
     private IPasswordEncrypt passwordEncrypt;
 
@@ -41,6 +49,9 @@ public class AuthController implements AdminParamConstants, BaseConstants {
 
     @Inject
     private UserService userService;
+
+    @Inject
+    private PermissionService permissionService;
 
     @Inject
     private BkbitsAdminProperties adminProperties;
@@ -135,6 +146,12 @@ public class AuthController implements AdminParamConstants, BaseConstants {
     @SaIgnore
     @Mapping("/register")
     public Result<Void> register(@Validated @Body RegisterDTO registerDTO) {
+        if (!paramService.getBoolean(ParamConstants.PARAM_SYS_REGISTER, false)) {
+            throw new StatusException(
+                    "系统未启用注册功能",
+                    ErrorCodes.HTTP_METHOD_NOT_ALLOWED
+            );
+        }
         String userName = StringUtil.trim(registerDTO.getUsername());
         if (StringUtil.isBlank(userName)) {
             return Result.fail("用户名不能为空");
@@ -160,7 +177,7 @@ public class AuthController implements AdminParamConstants, BaseConstants {
         user.setRealName(StringUtil.isBlank(realName) ? userName : realName);
         user.setEmail(StringUtil.trim(registerDTO.getEmail()));
         user.setPhone(StringUtil.trim(registerDTO.getPhone()));
-        user.setSex("U");
+        user.setSex(SEX_UNKNOWN);
         user.setStatus(STATUS_ENABLED);
         userService.add(user, null);
         return Result.ok();
@@ -169,17 +186,60 @@ public class AuthController implements AdminParamConstants, BaseConstants {
     @ApiOperation("注销登录")
     @Post
     @Mapping("/logout")
-    @Log(value = "退出登录", module = "认证", type = Log.LOGOUT)
     public Result<Void> logout() {
-        LoginUtil.logout();
+        long startTimeMS = System.currentTimeMillis();
+        LogLogin logLogin = new LogLogin();
+        logLogin.setType(LogConstants.LOG_TYPE_LOGOUT);
+        try {
+            logLogin.setIp(Context.current().realIp());
+            logLogin.setDevice(LoginUtil.getLoginUser().getDevice());
+            logLogin.setUserAgent(Context.current().userAgent());
+            LoginUtil.logout();
+            logLogin.setSucceed(true);
+        } catch (Throwable e) {
+            logLogin.setSucceed(false);
+            throw e;
+        } finally {
+            try {
+                logLogin.setCostTime(Math.toIntExact((System.currentTimeMillis() - startTimeMS)));
+                LogUtil.addLoginLog(logLogin);
+            } catch (Exception e) {
+                log.error("记录注销登录日志失败", e);
+            }
+        }
+
         return Result.ok();
     }
 
-    @ApiOperation("获取登录用户")
+    @ApiOperation("获取登录信息")
     @Get
-    @Mapping("/loginUser")
-    public Result<LoginUser> getLoginUser() {
-        return Result.ok(LoginUtil.getLoginUser());
+    @Mapping("/getLoginInfo")
+    public Result<LoginInfoVO> getLoginInfo() {
+        LoginInfoVO vo = new LoginInfoVO();
+        vo.setLoginUser(LoginUtil.getLoginUser());
+        vo.setPermissions(permissionService.listTreeByUserId(LoginUtil.getLoginUserId()));
+        return Result.ok(vo);
+    }
+
+    @ApiOperation("修改我的密码")
+    @Get
+    @Mapping("/modifyMyPasswordDTO")
+    public Result<?> modifyMyPassword(@Body ModifyMyPasswordDTO modifyMyPasswordDTO) {
+        String oldPwd = passwordEncrypt.decrypt(modifyMyPasswordDTO.getOldPassword());
+        String newPwd = passwordEncrypt.decrypt(modifyMyPasswordDTO.getNewPassword());
+
+        PasswordCheckResult result = passwordEncrypt.checkPassword(newPwd);
+        if (!result.isOk()) { //新密码不符合规范
+            return Result.fail(result.getMessage());
+        }
+
+        String dbPwd = userService.getByUserId(LoginUtil.getLoginUserId()).getPassword();
+        if (!passwordEncrypt.match(oldPwd, dbPwd)) {
+            return Result.fail("原密码不正确");
+        }
+
+        userService.updatePassword(LoginUtil.getLoginUserId(), newPwd);
+        return Result.ok();
     }
 
     /**
@@ -196,6 +256,7 @@ public class AuthController implements AdminParamConstants, BaseConstants {
                                 long startTime, String loginUserId) {
         try {
             LogLogin logLogin = new LogLogin();
+            logLogin.setType(LogConstants.LOG_TYPE_LOGIN);
             logLogin.setSucceed(succeed);
             logLogin.setFailReason(failReason);
             logLogin.setIp(ip);

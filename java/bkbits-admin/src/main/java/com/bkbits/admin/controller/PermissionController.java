@@ -2,11 +2,7 @@ package com.bkbits.admin.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.bkbits.admin.mapper.PermissionMapper;
-import com.bkbits.admin.pojo.DataScopeVO;
-import com.bkbits.admin.pojo.IdDTO;
-import com.bkbits.admin.pojo.PermissionAddDTO;
-import com.bkbits.admin.pojo.PermissionQueryDTO;
-import com.bkbits.admin.pojo.PermissionUpdateDTO;
+import com.bkbits.admin.pojo.*;
 import com.bkbits.admin.service.PermissionService;
 import com.bkbits.core.Result;
 import com.bkbits.dbo.entity.Permission;
@@ -16,13 +12,7 @@ import com.easy.query.api.proxy.client.EasyEntityQuery;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.noear.solon.annotation.Body;
-import org.noear.solon.annotation.Controller;
-import org.noear.solon.annotation.Get;
-import org.noear.solon.annotation.Inject;
-import org.noear.solon.annotation.Mapping;
-import org.noear.solon.annotation.Param;
-import org.noear.solon.annotation.Post;
+import org.noear.solon.annotation.*;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.util.List;
@@ -32,7 +22,7 @@ import java.util.List;
  */
 @Api("权限接口")
 @Controller
-@Mapping("/api/sys")
+@Mapping("/api/sys/permission")
 public class PermissionController {
 
     @Inject
@@ -49,7 +39,7 @@ public class PermissionController {
      */
     @ApiOperation("新增权限")
     @Post
-    @Mapping("/permission/add")
+    @Mapping("/add")
     @SaCheckPermission("admin.permission.add")
     @Log(value = "新增菜单", module = "菜单管理", type = Log.INSERT, args = true)
     public Result<Void> addPermission(@Validated @Body PermissionAddDTO dto) {
@@ -65,7 +55,7 @@ public class PermissionController {
      */
     @ApiOperation("按编号查询权限")
     @Get
-    @Mapping("/permission/getById")
+    @Mapping("/getById")
     @SaCheckPermission("admin.permission.query")
     public Result<Permission> getPermissionById(
             @ApiParam("权限编号") @Param("id") String id) {
@@ -79,7 +69,7 @@ public class PermissionController {
      */
     @ApiOperation("查询全部权限")
     @Get
-    @Mapping("/permission/list")
+    @Mapping("/list")
     @SaCheckPermission("admin.permission.query")
     public Result<List<Permission>> listPermissions(PermissionQueryDTO dto) {
         return Result.ok(
@@ -104,7 +94,7 @@ public class PermissionController {
      */
     @ApiOperation("更新权限")
     @Post
-    @Mapping("/permission/update")
+    @Mapping("/update")
     @SaCheckPermission("admin.permission.update")
     @Log(value = "编辑菜单", module = "菜单管理", type = Log.UPDATE, args = true)
     public Result<Void> updatePermission(@Validated @Body PermissionUpdateDTO dto) {
@@ -120,12 +110,21 @@ public class PermissionController {
      */
     @ApiOperation("删除权限")
     @Post
-    @Mapping("/permission/remove")
+    @Mapping("/remove")
     @SaCheckPermission("admin.permission.remove")
     @Log(value = "删除菜单", module = "菜单管理", type = Log.DELETE, args = true)
-    public Result<Void> removePermission(@Body IdDTO dto) {
-        permissionService.removePermissions(dto.getId());
+    public Result<Void> removePermission(@Body IdsDTO dto) {
+        permissionService.removePermissions(dto.getIds());
         return Result.ok();
+    }
+
+
+    @ApiOperation("查询所有可选数据域")
+    @Get
+    @Mapping("/dataScope/listSelected")
+    @SaCheckPermission("admin.permission.query")
+    public Result<List<DataScopeVO>> listSelected() {
+        return Result.ok(permissionService.getAllDataScopes());
     }
 
     /**
@@ -136,10 +135,19 @@ public class PermissionController {
      */
     @ApiOperation("查询菜单权限可选数据域")
     @Get
-    @Mapping("/permission/dataScope/list")
+    @Mapping("/dataScope/list")
     @SaCheckPermission("admin.permission.query")
     public Result<List<DataScopeVO>> listDataScopes(
             @ApiParam("菜单权限编号") @Param("permissionId") String permissionId) {
-        return Result.ok(permissionService.listDataScopes(permissionId));
+        return Result.ok(permissionService.getPermissionDataScopes(permissionId));
+    }
+
+    @ApiOperation("绑定菜单权限数据域")
+    @Post
+    @Mapping("/dataScope/bind")
+    @SaCheckPermission("admin.permission.update")
+    public Result<Void> bindDataScopes(@Body BindPermissionDataScopeDTO dto) {
+        permissionService.bindPermissionDataScope(dto.getPermissionId(), dto.getDataScopes());
+        return Result.ok();
     }
 }

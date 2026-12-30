@@ -18,12 +18,20 @@ public interface DictService {
     void add(Dict dict);
 
     /**
+     * 按字典Id询字典及其字典值
+     *
+     * @param dictId
+     * @return
+     */
+    Dict getById(String dictId);
+
+    /**
      * 按字典键查询字典及其字典值。
      *
-     * @param key 字典键
+     * @param name 字典键
      * @return 字典；不存在时返回 {@code null}
      */
-    Dict getByKey(String key);
+    Dict getByName(String name);
 
     /**
      * 更新系统字典。
@@ -35,7 +43,36 @@ public interface DictService {
     /**
      * 按编号删除字典及其全部字典值。
      *
-     * @param id 字典编号
+     * @param dictId 字典编号
      */
-    void removeById(String id);
+    void removeById(String dictId);
+
+    /**
+     * 获取所有字典值
+     *
+     * @param dictId 字典id
+     * @return 字典值列表
+     */
+    List<DictValue> getValuesById(String dictId);
+
+    /**
+     * 添加字典值
+     *
+     * @param value 值
+     */
+    void addValue(DictValue value);
+
+    /**
+     * 修改字典值
+     *
+     * @param value 值
+     */
+    void updateValue(DictValue value);
+
+    /**
+     * 删除所有字典对应的值
+     *
+     * @param valueIds 值id列表
+     */
+    void removeValue(List<String> valueIds);
 }

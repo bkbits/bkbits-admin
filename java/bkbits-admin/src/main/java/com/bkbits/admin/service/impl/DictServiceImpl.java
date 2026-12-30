@@ -40,11 +40,18 @@ public class DictServiceImpl implements DictService {
     }
 
     @Override
+    public Dict getById(String dictId) {
+        return easyEntityQuery.queryable(Dict.class)
+                .whereById(dictId)
+                .singleNotNull("找不到字典");
+    }
+
+    @Override
     @Cache(key = CACHE_PREFIX + "${key}", tags = CACHE_TAG, seconds = 3600)
-    public Dict getByKey(String key) {
+    public Dict getByName(String name) {
         return easyEntityQuery.queryable(Dict.class)
                 .include(d -> d.valueList())
-                .where(o -> o.dictKey().eq(ValidUtil.requireString(key, "字典键不能为空")))
+                .where(o -> o.name().eq(ValidUtil.requireString(name, "字典键名不能为空")))
                 .singleOrNull();
     }
 
@@ -57,13 +64,38 @@ public class DictServiceImpl implements DictService {
     }
 
     @Override
-    public void removeById(String id) {
-        String checkedId = ValidUtil.requireString(id, "字典编号不能为空");
+    public void removeById(String dictId) {
+        String checkedId = ValidUtil.requireString(dictId, "字典编号不能为空");
         Dict dict = easyEntityQuery.queryable(Dict.class)
-                .whereById(id)
+                .whereById(dictId)
                 .singleNotNull("删除系统字典失败");
 
-        dictService.removeByKey(checkedId, dict.getDictKey());
+        dictService.removeByKey(checkedId, dict.getName());
+    }
+
+    @Override
+    public List<DictValue> getValuesById(String dictId) {
+        return easyEntityQuery.queryable(DictValue.class)
+                .where(d -> d.dict().id().eq(dictId))
+                .toList();
+    }
+
+    @Override
+    public void addValue(DictValue value) {
+        easyEntityQuery.insertable(value).executeRows();
+    }
+
+    @Override
+    public void updateValue(DictValue value) {
+        easyEntityQuery.updatable(value).executeRows(1, "找不到字典值");
+    }
+
+    @Override
+    public void removeValue(List<String> valueIds) {
+        easyEntityQuery.deletable(DictValue.class)
+                .allowDeleteStatement(true)
+                .where(d -> d.id().in(valueIds))
+                .executeRows();
     }
 
     @Transaction

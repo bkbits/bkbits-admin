@@ -23,11 +23,11 @@ public class PermissionAddDTO {
     @NotBlank
     private String type;
 
-    @ApiModelProperty("权限（用 . 作为分隔符）")
-    @NotBlank
-    private String permission;
-
     @ApiModelProperty("名称")
+    @NotBlank
+    private String label;
+
+    @ApiModelProperty("权限（用 . 作为分隔符）")
     @NotBlank
     private String name;
 

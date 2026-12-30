@@ -8,7 +8,6 @@ import com.bkbits.admin.pojo.ParamQueryDTO;
 import com.bkbits.admin.pojo.ParamUpdateDTO;
 import com.bkbits.admin.pojo.ParamVO;
 import com.bkbits.admin.service.ParamService;
-import com.bkbits.core.PageQuery;
 import com.bkbits.core.PageResult;
 import com.bkbits.core.Result;
 import com.bkbits.logging.annotations.Log;
@@ -19,8 +18,6 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.noear.solon.annotation.*;
 import org.noear.solon.validation.annotation.Validated;
-
-import java.util.List;
 
 /**
  * 系统参数控制器。
@@ -68,7 +65,7 @@ public class ParamController {
     @Mapping("/getByKey")
     @SaCheckPermission("admin.param.query")
     public Result<ParamVO> getByKey(@ApiParam("参数键") @Param("paramKey") String paramKey) {
-        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByKey(paramKey)));
+        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByName(paramKey)));
     }
 
     /**
@@ -82,7 +79,7 @@ public class ParamController {
     @Mapping("/getById")
     @SaCheckPermission("admin.param.query")
     public Result<ParamVO> getById(@ApiParam("参数键") @Param("id") String id) {
-        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByKey(id)));
+        return Result.ok(ParamMapper.INSTANCE.toVO(paramService.getByName(id)));
     }
 
     /**

@@ -311,23 +311,23 @@ public class AdminBootstrap {
     /**
      * 字典不存在时创建字典及其字典值。
      *
-     * @param dictKey 字典键
-     * @param name    字典名称
-     * @param sort    排序
-     * @param remark  备注
-     * @param values  字典值
+     * @param name   字典键
+     * @param label  字典名称
+     * @param sort   排序
+     * @param remark 备注
+     * @param values 字典值
      */
-    private void seedDict(String dictKey, String name, int sort, String remark, DictValueSeed... values) {
+    private void seedDict(String name, String label, int sort, String remark, DictValueSeed... values) {
         boolean exists = easyEntityQuery.queryable(Dict.class)
-                .where(d -> d.dictKey().eq(dictKey))
+                .where(d -> d.name().eq(name))
                 .any();
         if (exists) {
             return;
         }
 
         Dict dict = new Dict();
-        dict.setDictKey(dictKey);
         dict.setName(name);
+        dict.setLabel(label);
         dict.setSort(sort);
         dict.setType(BaseConstants.DICT_TYPE_SYSTEM);
         dict.setRemark(remark);
@@ -337,10 +337,10 @@ public class AdminBootstrap {
         for (DictValueSeed seed : values) {
             DictValue dictValue = new DictValue();
             dictValue.setDictId(dict.getId());
-            dictValue.setValueKey(seed.valueKey());
             dictValue.setName(seed.name());
+            dictValue.setLabel(seed.label());
             dictValue.setSort(seed.sort());
-            dictValue.setValue(seed.valueKey());
+            dictValue.setValue(seed.name());
             dictValue.setColor(seed.color());
             dictValues.add(dictValue);
         }
@@ -350,23 +350,23 @@ public class AdminBootstrap {
     /**
      * 参数不存在时创建系统参数。
      *
-     * @param paramKey 参数键
-     * @param name     参数名称
-     * @param sort     排序
-     * @param value    参数值
-     * @param remark   备注
+     * @param name   参数键
+     * @param label  参数名称
+     * @param sort   排序
+     * @param value  参数值
+     * @param remark 备注
      */
-    private void seedParam(String paramKey, String name, int sort, String value, String remark) {
+    private void seedParam(String name, String label, int sort, String value, String remark) {
         boolean exists = easyEntityQuery.queryable(Param.class)
-                .where(p -> p.paramKey().eq(paramKey))
+                .where(p -> p.name().eq(name))
                 .any();
         if (exists) {
             return;
         }
 
         Param param = new Param();
-        param.setParamKey(paramKey);
         param.setName(name);
+        param.setLabel(label);
         param.setSort(sort);
         param.setValue(value);
         param.setType(BaseConstants.PARAM_TYPE_SYSTEM);
@@ -374,18 +374,18 @@ public class AdminBootstrap {
         easyEntityQuery.insertable(param).executeRows();
     }
 
-    private DictValueSeed dictValue(String valueKey, String name, int sort, String color) {
-        return new DictValueSeed(valueKey, name, sort, color);
+    private DictValueSeed dictValue(String name, String label, int sort, String color) {
+        return new DictValueSeed(name, label, sort, color);
     }
 
     /**
      * 字典值种子。
      *
-     * @param valueKey 值键
-     * @param name     值名称
-     * @param sort     排序
-     * @param color    颜色
+     * @param name  值键
+     * @param label 值名称
+     * @param sort  排序
+     * @param color 颜色
      */
-    private record DictValueSeed(String valueKey, String name, int sort, String color) {
+    private record DictValueSeed(String name, String label, int sort, String color) {
     }
 }

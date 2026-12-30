@@ -20,6 +20,14 @@ public interface PermissionService {
     Permission getById(String id);
 
     /**
+     * 查询用户权限树
+     *
+     * @param userId 用户id
+     * @return 权限树根节点列表
+     */
+    List<Permission> listTreeByUserId(String userId);
+
+    /**
      * 查询权限树。
      *
      * @param search 查询条件；非空时按条件过滤
@@ -34,6 +42,14 @@ public interface PermissionService {
      * @return 权限树根节点列表
      */
     List<Permission> listTreeByRoleCodes(List<String> codes);
+
+    /**
+     * 查询角色包含的所有权限(包括被禁用的)
+     *
+     * @param roleId 角色id
+     * @return
+     */
+    List<String> getPermissionIdsByRoleId(String roleId);
 
     /**
      * 新增权限。
@@ -65,6 +81,13 @@ public interface PermissionService {
         removePermissions(Arrays.asList(permissionIds));
     }
 
+
+    /**
+     * 获取所有可选数据域
+     *
+     * @return 数据域列表
+     */
+    List<DataScopeVO> getAllDataScopes();
 
     /**
      * 获取权限数据域

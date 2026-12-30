@@ -30,16 +30,19 @@ public class LogLogin implements IGenId, ICreateBy, ProxyEntityAvailable<LogLogi
     @Column(primaryKey = true)
     private String id;
 
-    @ApiModelProperty("登录是否成功")
+    @ApiModelProperty(value = "登录类型", notes = "I=登录, O=注销")
+    private String type;
+
+    @ApiModelProperty("操作是否成功")
     private Boolean succeed;
 
     @ApiModelProperty("失败原因")
     private String failReason;
 
-    @ApiModelProperty("登录ip")
+    @ApiModelProperty("操作ip")
     private String ip;
 
-    @ApiModelProperty("登录设备")
+    @ApiModelProperty("操作设备")
     private String device;
 
     @ApiModelProperty("UserAgent")
@@ -48,9 +51,9 @@ public class LogLogin implements IGenId, ICreateBy, ProxyEntityAvailable<LogLogi
     @ApiModelProperty("花费时间")
     private Integer costTime;
 
-    @ApiModelProperty("登陆者")
+    @ApiModelProperty("操作者")
     private String createBy;
 
-    @ApiModelProperty("登录时间")
+    @ApiModelProperty("操作时间")
     private LocalDateTime createTime;
 }

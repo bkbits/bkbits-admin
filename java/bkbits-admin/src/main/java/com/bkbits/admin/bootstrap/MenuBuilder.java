@@ -116,7 +116,7 @@ public class MenuBuilder {
      */
     public MenuBuilder data() {
         Permission owner = currentPermission("data 节点必须挂接在菜单/按钮权限之下");
-        currentData = new DataScopeVO();
+        currentData = new DataScopeVO(null, null);
         dataScopeEntries.add(new DataScopeEntry(owner, currentData));
         return this;
     }
@@ -131,7 +131,7 @@ public class MenuBuilder {
         if (currentData != null) {
             currentData.setName(name);
         } else {
-            currentPermission("当前没有可设置的节点，请先调用 dir/menu/btn/data").setName(name);
+            currentPermission("当前没有可设置的节点，请先调用 dir/menu/btn/data").setLabel(name);
         }
         return this;
     }
@@ -143,7 +143,7 @@ public class MenuBuilder {
      * @return this
      */
     public MenuBuilder permission(String permission) {
-        requirePermission("permission").setPermission(permission);
+        requirePermission("permission").setName(permission);
         return this;
     }
 
@@ -218,7 +218,7 @@ public class MenuBuilder {
 
         Map<String, List<DataScopeVO>> dataScopes = new LinkedHashMap<>();
         for (DataScopeEntry entry : dataScopeEntries) {
-            String permission = entry.owner().getPermission();
+            String permission = entry.owner().getName();
             if (permission == null || permission.isBlank()) {
                 throw new IllegalStateException("数据域必须挂接在设置了 permission 的权限节点下");
             }

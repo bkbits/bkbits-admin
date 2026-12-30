@@ -2,24 +2,8 @@ package com.bkbits.admin.pojo;
 
 
 import com.easy.query.core.annotation.EasyWhereCondition;
-import lombok.Data;
-import com.easy.query.core.annotation.Column;
-import com.easy.query.core.annotation.Navigate;
-import com.easy.query.core.enums.RelationTypeEnum;
-import com.easy.query.core.enums.CascadeTypeEnum;
-import com.bkbits.util.CollectionUtil;
-
-import java.time.LocalDateTime;
-
-import com.bkbits.orm.IGenId;
-
-import java.util.List;
-
-import lombok.Data;
-import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import com.bkbits.orm.ICreateBy;
-import com.bkbits.orm.IUpdateBy;
+import lombok.Data;
 
 /**
  * 权限查询参数。
@@ -41,7 +25,7 @@ public class PermissionQueryDTO {
     private String parentId;
 
     @ApiModelProperty(value = "权限类型", notes = "D=目录,M=菜单,B=按钮")
-    @EasyWhereCondition
+    @EasyWhereCondition(type = EasyWhereCondition.Condition.EQUAL)
     private String type;
 
     @ApiModelProperty(value = "权限", notes = "权限应该用 '.' 作为分隔符")
