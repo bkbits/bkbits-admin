@@ -5,7 +5,9 @@ import com.bkbits.orm.ICreateBy;
 import com.easy.query.core.expression.parser.core.base.WherePredicate;
 import com.easy.query.core.expression.sql.builder.LambdaEntityExpressionBuilder;
 import org.jspecify.annotations.NonNull;
+import org.noear.solon.annotation.Component;
 
+@Component
 public class OnlySelfDataScope implements IDataScope {
     public static final String NAME = "OnlySelf";
 

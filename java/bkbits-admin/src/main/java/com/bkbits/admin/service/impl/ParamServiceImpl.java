@@ -112,7 +112,7 @@ public class ParamServiceImpl implements ParamService {
     }
 
     @Override
-    @CacheRemove(keys = CACHE_PREFIX + "#{param.paramName}")
+    @CacheRemove(keys = CACHE_PREFIX + "#{param.name}")
     public void update(Param param) {
         ValidUtil.requireNotNull(param, "系统参数不能为空");
         ValidUtil.requireString(param.getName(), "参数编号不能为空");

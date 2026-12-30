@@ -3,6 +3,7 @@ package com.bkbits.auth;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -247,7 +248,13 @@ public class LoginUtil {
         List<LoginUser> userList = tokenList.stream()
                 .skip((pageQuery.getPage() - 1) * pageQuery.getPageSize())
                 .limit(pageQuery.getPageSize())
-                .map(LoginUtil::getLoginUserByToken)
+                .map((token) -> {
+                    LoginUser user = LoginUtil.getLoginUserByToken(token);
+                    if (user != null) {
+                        user.setToken(LoginUtil.maskSensitive(user.getToken()));
+                    }
+                    return user;
+                })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
@@ -328,5 +335,12 @@ public class LoginUtil {
      */
     public void checkRoleOr(String... roles) {
         StpUtil.checkRoleOr(roles);
+    }
+
+    private String maskSensitive(String str) {
+        if (str == null) {
+            return null;
+        }
+        return str.substring(0, 4) + "****" + str.substring(str.length() - 4);
     }
 }

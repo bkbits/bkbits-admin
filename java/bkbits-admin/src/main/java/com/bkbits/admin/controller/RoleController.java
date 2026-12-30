@@ -154,7 +154,7 @@ public class RoleController {
     @Mapping("/permissions")
     @SaCheckPermission("admin.role.query")
     public Result<List<Permission>> listPermissions(@ApiParam("角色编号") @Param("roleId") String roleId) {
-        return Result.ok(permissionService.listTree(roleId));
+        return Result.ok(permissionService.listTreeByRoleId(roleId));
     }
 
     /**

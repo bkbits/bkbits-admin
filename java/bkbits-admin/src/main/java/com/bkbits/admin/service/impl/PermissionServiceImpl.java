@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 @Component
 public class PermissionServiceImpl implements PermissionService, BaseConstants, AuthConstants {
     private final Map<String, String> dataScopeNameMap;
-    @Inject
     private final List<IDataScope> dataScopeList;
 
     @Inject
@@ -218,7 +217,7 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
         Permission permission = easyEntityQuery.queryable(Permission.class)
                 .whereById(permissionId)
                 .singleNotNull("找不到权限: [" + permissionId + "]");
-        if (!permission.getType().equals(PERMISSION_MENU)) {
+        if (!permission.getType().equals(PERMISSION_BUTTON)) {
             throw new ServiceException("非菜单权限不能设置数据域");
         }
 

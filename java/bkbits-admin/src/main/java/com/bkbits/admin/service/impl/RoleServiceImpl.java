@@ -1,31 +1,30 @@
 package com.bkbits.admin.service.impl;
 
 import com.bkbits.admin.constants.AuthConstants;
+import com.bkbits.admin.permission.IDataScope;
 import com.bkbits.admin.service.AuthService;
-import com.bkbits.admin.service.PermissionService;
 import com.bkbits.admin.service.RoleService;
 import com.bkbits.auth.LoginUtil;
+import com.bkbits.core.exception.ServiceException;
 import com.bkbits.dbo.constants.BaseConstants;
 import com.bkbits.dbo.entity.*;
 import com.bkbits.util.CollectionUtil;
 import com.bkbits.util.ValidUtil;
 import com.easy.query.api.proxy.client.EasyEntityQuery;
-import com.easy.query.core.annotation.EasyQueryTrack;
 import org.noear.solon.annotation.Component;
 import org.noear.solon.annotation.Inject;
-import org.noear.solon.data.annotation.Cache;
 import org.noear.solon.data.annotation.CacheRemove;
 import org.noear.solon.data.annotation.Transaction;
-import org.noear.solon.data.annotation.TransactionAnno;
-import org.noear.solon.data.cache.CacheService;
-import org.noear.solon.data.tran.TranUtils;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
 public class RoleServiceImpl implements RoleService, AuthConstants {
+    private final Set<String> dataScopeSet;
+
     @Inject
     private EasyEntityQuery easyEntityQuery;
     @Inject
@@ -33,6 +32,10 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
 
     @Inject
     private RoleServiceImpl selfAOP;
+
+    public RoleServiceImpl(@Inject List<IDataScope> dataScopeSet) {
+        this.dataScopeSet = dataScopeSet.stream().map(IDataScope::name).collect(Collectors.toSet());
+    }
 
     @Override
     public List<Role> getRolesByUserId(String userId, boolean onlyEnabled) {
@@ -91,12 +94,17 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
                 .where(r -> r.roleId().in(roleIds))
                 .executeRows();
 
-        easyEntityQuery.deletable(RolePermissionDataScopeRel.class)
+        easyEntityQuery.deletable(UserRoleRel.class)
                 .allowDeleteStatement(true)
                 .where(r -> r.roleId().in(roleIds))
                 .executeRows();
 
-        easyEntityQuery.deletable(UserRoleRel.class)
+        easyEntityQuery.deletable(RolePermissionRel.class)
+                .allowDeleteStatement(true)
+                .where(r -> r.roleId().in(roleIds))
+                .executeRows();
+
+        easyEntityQuery.deletable(RolePermissionDataScopeRel.class)
                 .allowDeleteStatement(true)
                 .where(r -> r.roleId().in(roleIds))
                 .executeRows();
@@ -107,14 +115,14 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
                 .where(r -> r.id().in(roleIds))
                 .executeRows(roleIds.size(), "部分角色删除失败，请刷新后重试。");
 
+        // 删除所有相关缓存
+        roleIds.forEach(authService::removeRoleCache);
         // 将所有相关角色的用户踢下线
         easyEntityQuery.queryable(UserRoleRel.class)
                 .where(u -> u.roleId().in(roleIds))
                 .selectColumn(u -> u.userId())
                 .toList()
                 .forEach(LoginUtil::kickoutByUserId);
-        // 删除所有相关缓存
-        roleIds.forEach(authService::removeRoleCache);
     }
 
     @Override
@@ -228,6 +236,13 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
     @Transaction
     @Override
     public void bindRoleDataScopes(String roleId, List<String> dataScopeList) {
+
+        for (String dataScope : dataScopeList) {
+            if (!dataScopeSet.contains(dataScope)) {
+                throw new ServiceException("非法的数据域: " + dataScope);
+            }
+        }
+
         easyEntityQuery.deletable(RoleDataScope.class)
                 .allowDeleteStatement(true)
                 .where(r -> r.roleId().eq(roleId))

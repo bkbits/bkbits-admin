@@ -121,7 +121,7 @@ public class PermissionController {
 
     @ApiOperation("查询所有可选数据域")
     @Get
-    @Mapping("/dataScope/listSelected")
+    @Mapping("/dataScope/listAll")
     @SaCheckPermission("admin.permission.query")
     public Result<List<DataScopeVO>> listSelected() {
         return Result.ok(permissionService.getAllDataScopes());

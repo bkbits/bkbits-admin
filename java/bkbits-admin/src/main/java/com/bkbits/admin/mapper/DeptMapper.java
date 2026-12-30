@@ -1,6 +1,7 @@
 package com.bkbits.admin.mapper;
 
 import com.bkbits.admin.pojo.DeptAddDTO;
+import com.bkbits.admin.pojo.DeptUpdateDTO;
 import com.bkbits.admin.pojo.DeptVO;
 import com.bkbits.dbo.entity.Dept;
 import org.mapstruct.Mapper;
@@ -27,6 +28,8 @@ public interface DeptMapper {
      * @return 部门实体
      */
     Dept toEntity(DeptAddDTO dto);
+
+    Dept toEntity(DeptUpdateDTO dto);
 
     /**
      * 实体转输出参数（含子部门）。

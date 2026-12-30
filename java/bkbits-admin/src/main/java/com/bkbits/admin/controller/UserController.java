@@ -55,7 +55,7 @@ public class UserController {
     @Get
     @Mapping("/queryLoginUser")
     @SaCheckPermission("admin.user.queryLoginUser")
-    public PageResult<LoginUser> queryLoginUser(UserQueryDTO dto) {
+    public PageResult<LoginUser> queryLoginUser() {
         return LoginUtil.pageLoginUser(PageQuery.current());
     }
 
@@ -169,7 +169,9 @@ public class UserController {
         if (StringUtil.equals(dto.getUserId(), userId)) {
             return Result.fail("不能重置自身账号密码");
         }
-        userService.updatePassword(dto.getUserId(), dto.getPassword());
+
+        String pwd = passwordEncrypt.decrypt(dto.getPassword());
+        userService.updatePassword(dto.getUserId(), pwd);
         return Result.ok();
     }
 

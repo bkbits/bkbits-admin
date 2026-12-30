@@ -54,7 +54,7 @@ public class PageQuery implements Serializable {
         Long pageSize = null;
 
         try {
-            if (pageStr != null && pageStr.isEmpty()) {
+            if (pageStr != null && !pageStr.isEmpty()) {
                 page = Long.parseLong(pageStr);
             }
         } catch (NumberFormatException e) {
@@ -90,10 +90,16 @@ public class PageQuery implements Serializable {
         }
 
         if (page < 1) {
-            throw new StatusException("page参数不正确: page = " + page, ErrorCodes.HTTP_BAD_REQUEST);
+            throw new StatusException(
+                    "page参数不正确(必须满足 page >= 1): page = " + page,
+                    ErrorCodes.HTTP_BAD_REQUEST
+            );
         }
         if (pageSize < 1 || pageSize > 100) {
-            throw new StatusException("pageSize参数不正确: pageSize = " + pageSize, ErrorCodes.HTTP_BAD_REQUEST);
+            throw new StatusException(
+                    "pageSize参数不正确(必须满足 1 <= pageSize <= 100): pageSize = " + pageSize,
+                    ErrorCodes.HTTP_BAD_REQUEST
+            );
         }
 
         return new PageQuery(
