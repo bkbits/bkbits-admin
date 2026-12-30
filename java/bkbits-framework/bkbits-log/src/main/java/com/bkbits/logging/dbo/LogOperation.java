@@ -12,6 +12,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @ApiModel("操作日志记录")
@@ -19,7 +20,7 @@ import java.time.LocalDateTime;
 @Table
 @EntityProxy
 @FieldNameConstants
-public class LogOperation implements IGenId, ICreateBy, ProxyEntityAvailable<LogOperation, LogOperationProxy> {
+public class LogOperation implements IGenId, ICreateBy, ProxyEntityAvailable<LogOperation, LogOperationProxy>, Serializable {
     @ApiModelProperty("日志编号")
     @Column(primaryKey = true)
     private String id;

@@ -9,12 +9,13 @@ import com.easy.query.core.annotation.Table;
 import com.easy.query.core.proxy.ProxyEntityAvailable;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Table
 @EntityProxy
 @Data
-public class UploadTask implements ProxyEntityAvailable<UploadTask, UploadTaskProxy>, IGenId, ICreateBy {
+public class UploadTask implements ProxyEntityAvailable<UploadTask, UploadTaskProxy>, IGenId, ICreateBy, Serializable {
     // 任务id
     @Column(primaryKey = true)
     private String id;

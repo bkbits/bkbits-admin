@@ -1,5 +1,6 @@
 package com.bkbits.admin.config;
 
+import com.bkbits.core.PageResult;
 import com.bkbits.core.Result;
 import com.github.xiaoymin.knife4j.solon.extension.OpenApiExtensionResolver;
 import io.swagger.models.Scheme;
@@ -20,7 +21,7 @@ public class DocConfig {
                 .vendorExtensions(openApiExtensionResolver.buildExtensions())
                 .groupName("admin后台接口")
                 .schemes(Scheme.HTTP.toValue(), Scheme.HTTPS.toValue())
-                .globalResult(Result.class)
+                .globalResult(PageResult.class)
                 .globalResponseInData(true)
                 .apis("com.bkbits");
     }

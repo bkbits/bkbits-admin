@@ -16,6 +16,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,7 +25,7 @@ import java.util.List;
 @FieldNameConstants
 @Table
 @EntityProxy
-public class Role implements IGenId, ICreateBy, IUpdateBy, ProxyEntityAvailable<Role, RoleProxy> {
+public class Role implements IGenId, ICreateBy, IUpdateBy, ProxyEntityAvailable<Role, RoleProxy>, Serializable {
 
     @ApiModelProperty("主键id")
     @Column(primaryKey = true)

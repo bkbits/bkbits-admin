@@ -11,12 +11,13 @@ import org.noear.solon.core.serialize.Serializer;
 import org.noear.solon.serialization.SerializerNames;
 
 import java.io.IOException;
+import java.io.Serializable;
 
 @Slf4j
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class PageQuery {
+public class PageQuery implements Serializable {
     private static final Serializer<String> serializer = Solon.app().serializers().get(SerializerNames.AT_JSON);
 
     private long page = 1;
@@ -53,7 +54,7 @@ public class PageQuery {
         Long pageSize = null;
 
         try {
-            if (pageStr != null) {
+            if (pageStr != null && pageStr.isEmpty()) {
                 page = Long.parseLong(pageStr);
             }
         } catch (NumberFormatException e) {
@@ -61,7 +62,9 @@ public class PageQuery {
         }
 
         try {
-            pageSize = Long.parseLong(pageSizeStr);
+            if (pageSizeStr != null && !pageSizeStr.isEmpty()) {
+                pageSize = Long.parseLong(pageSizeStr);
+            }
         } catch (NumberFormatException e) {
             log.error("pageSize 解析错误", e);
         }

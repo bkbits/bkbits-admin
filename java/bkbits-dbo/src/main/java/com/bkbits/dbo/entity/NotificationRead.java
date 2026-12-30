@@ -13,6 +13,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @ApiModel("通知已读记录")
@@ -20,7 +21,7 @@ import java.time.LocalDateTime;
 @FieldNameConstants
 @Table
 @EntityProxy
-public class NotificationRead implements IGenId, ProxyEntityAvailable<NotificationRead, NotificationReadProxy> {
+public class NotificationRead implements IGenId, ProxyEntityAvailable<NotificationRead, NotificationReadProxy>, Serializable {
 
     @ApiModelProperty("主键id")
     @Column(primaryKey = true)

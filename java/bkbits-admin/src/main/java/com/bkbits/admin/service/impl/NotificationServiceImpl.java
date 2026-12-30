@@ -20,7 +20,7 @@ import java.util.List;
 public class NotificationServiceImpl implements NotificationService {
 
     @Inject
-    EasyEntityQuery easyEntityQuery;
+    private EasyEntityQuery easyEntityQuery;
 
     @Override
     public void add(Notification notification) {

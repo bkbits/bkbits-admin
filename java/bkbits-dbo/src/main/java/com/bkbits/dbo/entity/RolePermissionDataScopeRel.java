@@ -11,13 +11,15 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
+
 @ApiModel("角色数据域关联")
 @Data
 @FieldNameConstants
 @Table
 @EntityProxy
 public class RolePermissionDataScopeRel
-        implements IGenId, ProxyEntityAvailable<RolePermissionDataScopeRel, RolePermissionDataScopeRelProxy> {
+        implements IGenId, ProxyEntityAvailable<RolePermissionDataScopeRel, RolePermissionDataScopeRelProxy>, Serializable {
     @Column(primaryKey = true)
     private String id;
 

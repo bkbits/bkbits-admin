@@ -15,6 +15,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @ApiModel("登录日志记录")
@@ -25,7 +26,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class LogLogin implements IGenId, ICreateBy, ProxyEntityAvailable<LogLogin, LogLoginProxy> {
+public class LogLogin implements IGenId, ICreateBy, ProxyEntityAvailable<LogLogin, LogLoginProxy>, Serializable {
     @ApiModelProperty("日志编号")
     @Column(primaryKey = true)
     private String id;

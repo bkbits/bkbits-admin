@@ -90,7 +90,7 @@ public class AuthServiceImpl implements AuthService, BaseConstants, AuthConstant
     }
 
     @Cache(key = CACHE_PREFIX_AUTH + "userRole:#{userId}")
-    private List<Role> getRolesByUserId(String userId) {
+    public List<Role> getRolesByUserId(String userId) {
         return easyEntityQuery.queryable(Role.class)
                 .where(r -> {
                     r.status().eq(STATUS_ENABLED);
@@ -101,7 +101,7 @@ public class AuthServiceImpl implements AuthService, BaseConstants, AuthConstant
     }
 
     @Cache(key = CACHE_PREFIX_AUTH + "roleDS:#{roleId}", tags = CACHE_TAG_AUTH_ROLE_CACHED + ",Role-#{roleId}")
-    private List<String> getRoleDataScopes(@NonNull String roleId) {
+    public List<String> getRoleDataScopes(@NonNull String roleId) {
         return easyEntityQuery.queryable(RoleDataScope.class)
                 .where(r -> r.roleId().eq(roleId))
                 .select(r -> r.dataScope())
@@ -110,7 +110,7 @@ public class AuthServiceImpl implements AuthService, BaseConstants, AuthConstant
 
     @Cache(key = CACHE_PREFIX_AUTH + "rolePermissionDS:#{roleId}:#{permission}",
             tags = CACHE_TAG_AUTH_ROLE_CACHED + ",Role-#{roleId}")
-    private List<String> getRoleDataScopes(@NonNull String roleId, @NonNull String permission) {
+    public List<String> getRoleDataScopes(@NonNull String roleId, @NonNull String permission) {
         return easyEntityQuery.queryable(RolePermissionDataScopeRel.class)
                 .where(r -> {
                     r.roleId().eq(roleId);

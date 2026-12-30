@@ -16,6 +16,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -25,7 +26,7 @@ import java.util.List;
 @Table
 @EntityProxy
 public class Dept implements IGenId, ICreateBy, IUpdateBy, CollectionUtil.ITree<Dept, String>,
-        ProxyEntityAvailable<Dept, DeptProxy> {
+        ProxyEntityAvailable<Dept, DeptProxy>, Serializable {
     @ApiModelProperty("部门编号")
     @Column(primaryKey = true)
     private String deptId;

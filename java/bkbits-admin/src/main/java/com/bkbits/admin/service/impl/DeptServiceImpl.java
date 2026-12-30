@@ -15,7 +15,7 @@ import java.util.List;
 public class DeptServiceImpl implements DeptService {
 
     @Inject
-    EasyEntityQuery easyEntityQuery;
+    private EasyEntityQuery easyEntityQuery;
 
     @Override
     public void add(Dept dept) {

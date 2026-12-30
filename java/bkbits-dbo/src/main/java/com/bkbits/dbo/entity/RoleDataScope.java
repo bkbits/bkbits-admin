@@ -10,12 +10,14 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
+
 @ApiModel("角色数据权限")
 @Data
 @FieldNameConstants
 @Table
 @EntityProxy
-public class RoleDataScope implements ProxyEntityAvailable<RoleDataScope, RoleDataScopeProxy> {
+public class RoleDataScope implements ProxyEntityAvailable<RoleDataScope, RoleDataScopeProxy>, Serializable {
     @ApiModelProperty("角色id")
     @Column(primaryKey = true)
     private String roleId;

@@ -10,12 +10,14 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
+
 @ApiModel("用户角色关联")
 @Data
 @FieldNameConstants
 @Table
 @EntityProxy
-public class UserRoleRel implements ProxyEntityAvailable<UserRoleRel, UserRoleRelProxy> {
+public class UserRoleRel implements ProxyEntityAvailable<UserRoleRel, UserRoleRelProxy>, Serializable {
 
     @ApiModelProperty("关联用户id")
     @Column(primaryKey = true)

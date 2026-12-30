@@ -174,6 +174,7 @@ public class ExceptionFilter implements Filter {
                 writeStatus(ctx, ErrorCodes.HTTP_NOT_FOUND, "资源不存在");
             }
         } catch (Throwable failure) {
+            log.error("请求 {} \"{}\" 发生错误", ctx.method(), ctx.url(), failure);
             Throwable reThrowable = null;
             try {
                 // 先扫描整条 cause 链，确保内层 Error 或中断不会被外层 handler 截获。

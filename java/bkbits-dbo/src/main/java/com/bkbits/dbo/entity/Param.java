@@ -12,6 +12,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @ApiModel("系统参数")
@@ -19,7 +20,7 @@ import java.time.LocalDateTime;
 @FieldNameConstants
 @Table
 @EntityProxy
-public class Param implements ICreateBy, IUpdateBy, ProxyEntityAvailable<Param, ParamProxy> {
+public class Param implements ICreateBy, IUpdateBy, ProxyEntityAvailable<Param, ParamProxy>, Serializable {
     @ApiModelProperty(value = "参数键", notes = "标准应以 xx.xx 来命名")
     @Column(primaryKey = true)
     private String name;

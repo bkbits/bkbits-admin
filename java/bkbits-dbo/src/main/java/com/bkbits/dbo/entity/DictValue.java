@@ -13,12 +13,14 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
+
 @ApiModel("系统字典值")
 @Data
 @FieldNameConstants
 @Table
 @EntityProxy
-public class DictValue implements IGenId, ProxyEntityAvailable<DictValue, DictValueProxy> {
+public class DictValue implements IGenId, ProxyEntityAvailable<DictValue, DictValueProxy>, Serializable {
 
     @ApiModelProperty("主键id")
     @Column(primaryKey = true)
