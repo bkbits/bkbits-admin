@@ -70,7 +70,7 @@ public class DictServiceImpl implements DictService {
                 .whereById(dictId)
                 .singleNotNull("删除系统字典失败");
 
-        aop.removeByName(checkedId, dict.getName());
+        aop.removeByName(dict.getName(), checkedId);
     }
 
     @Override

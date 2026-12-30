@@ -88,6 +88,10 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
     @Transaction
     @Override
     public void removeRoleByIds(List<String> roleIds) {
+        List<String> userIds = easyEntityQuery.queryable(UserRoleRel.class)
+                .where(u -> u.roleId().in(roleIds))
+                .selectColumn(u -> u.userId())
+                .toList();
         //删除所有关联数据
         easyEntityQuery.deletable(RoleDataScope.class)
                 .allowDeleteStatement(true)
@@ -118,11 +122,7 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
         // 删除所有相关缓存
         roleIds.forEach(authService::removeRoleCache);
         // 将所有相关角色的用户踢下线
-        easyEntityQuery.queryable(UserRoleRel.class)
-                .where(u -> u.roleId().in(roleIds))
-                .selectColumn(u -> u.userId())
-                .toList()
-                .forEach(LoginUtil::kickoutByUserId);
+        userIds.forEach(LoginUtil::kickoutByUserId);
     }
 
     @Override

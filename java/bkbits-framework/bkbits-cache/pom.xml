@@ -19,5 +19,9 @@
             <groupId>org.noear</groupId>
             <artifactId>solon-cache-jedis</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.noear</groupId>
+            <artifactId>solon-serialization</artifactId>
+        </dependency>
     </dependencies>
 </project>

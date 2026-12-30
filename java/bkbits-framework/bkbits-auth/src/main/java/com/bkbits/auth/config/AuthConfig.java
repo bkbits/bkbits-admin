@@ -19,6 +19,7 @@ import org.noear.solon.annotation.Configuration;
 import org.noear.solon.annotation.Inject;
 import org.noear.solon.core.event.AppLoadEndEvent;
 import org.noear.redisx.RedisClient;
+import org.noear.solon.core.exception.StatusException;
 
 import java.util.List;
 
@@ -91,17 +92,7 @@ public class AuthConfig {
 
         return saTokenInterceptor
                 // 认证函数：每次请求执行，全局登录校验
-                .setAuth(r -> SaRouter.match("/api/**", StpUtil::checkLogin))
-                // 异常处理：统一返回 JSON 结构
-                .setError(e -> {
-                    if (e instanceof NotLoginException) {
-                        return Result.fail(401, "未登录或登录已过期");
-                    }
-                    if (e instanceof NotPermissionException || e instanceof NotRoleException) {
-                        return Result.fail(403, "无访问权限");
-                    }
-                    return Result.fail(500, e.getMessage());
-                });
+                .setAuth(r -> SaRouter.match("/api/**", StpUtil::checkLogin));
     }
 
     /**

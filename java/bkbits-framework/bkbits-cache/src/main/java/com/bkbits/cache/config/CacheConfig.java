@@ -1,6 +1,7 @@
 package com.bkbits.cache.config;
 
 import org.noear.redisx.RedisClient;
+import org.noear.solon.Solon;
 import org.noear.solon.annotation.Bean;
 import org.noear.solon.annotation.Condition;
 import org.noear.solon.annotation.Configuration;
@@ -10,6 +11,7 @@ import org.noear.solon.data.cache.CacheService;
 import org.noear.solon.data.cache.CacheTagsService;
 import org.noear.solon.data.cache.CacheTagsServiceImpl;
 import org.noear.solon.data.cache.LocalCacheService;
+import org.noear.solon.serialization.SerializerNames;
 
 /**
  * cache 配置。
@@ -31,6 +33,7 @@ public class CacheConfig {
     public CacheService cacheService(
             @Inject("${solon.cache}") RedisCacheService redisCacheService
     ) {
+        redisCacheService.serializer(Solon.app().serializers().get(SerializerNames.AT_JSON_TYPED));
         return redisCacheService;
     }
 

@@ -16,7 +16,11 @@ import org.noear.solon.annotation.Init;
 import org.noear.solon.annotation.Inject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Configuration
 public class AdminBootstrap {
@@ -154,7 +158,7 @@ public class AdminBootstrap {
 
         menuRegistry.register(builded.getDataScopes());
 
-        initPermissions(builded.getPermissions());
+        initPermissions(builded);
         Role adminRole = initAdminRole();
         initAdminUser(adminRole);
         initDicts();
@@ -162,30 +166,80 @@ public class AdminBootstrap {
     }
 
     /**
-     * 权限表为空时初始化菜单权限。
+     * 权限表为空时初始化菜单权限，并初始化权限可选数据域。
      *
-     * @param permissions 菜单权限（深度优先展平）
+     * @param builded 菜单构建结果
      */
-    private void initPermissions(List<Permission> permissions) {
-        if (easyEntityQuery.queryable(Permission.class).count() > 0) {
+    private void initPermissions(MenuBuilded builded) {
+        List<Permission> permissions = builded.getPermissions();
+        if (easyEntityQuery.queryable(Permission.class).count() == 0) {
+            for (Permission permission : permissions) {
+                if (permission.getId() == null) {
+                    permission.setId(IdUtil.nextId());
+                }
+            }
+            for (Permission permission : permissions) {
+                if (permission.getChildren() == null) {
+                    continue;
+                }
+                for (Permission child : permission.getChildren()) {
+                    child.setParentId(permission.getId());
+                }
+            }
+
+            easyEntityQuery.insertable(permissions).executeRows();
+        }
+
+        initPermissionDataScopes(builded.getDataScopes());
+    }
+
+    /**
+     * 按权限标识初始化权限可选数据域；已存在的数据域跳过。
+     *
+     * @param dataScopes 权限标识 -> 可选数据域
+     */
+    private void initPermissionDataScopes(Map<String, List<DataScopeVO>> dataScopes) {
+        if (dataScopes == null || dataScopes.isEmpty()) {
             return;
         }
 
-        for (Permission permission : permissions) {
-            if (permission.getId() == null) {
-                permission.setId(IdUtil.nextId());
-            }
-        }
-        for (Permission permission : permissions) {
-            if (permission.getChildren() == null) {
+        Map<String, String> permissionIdMap = new HashMap<>();
+        easyEntityQuery.queryable(Permission.class)
+                .select(p -> p.FETCHER.id().permission())
+                .toList()
+                .forEach(p -> {
+                    if (p.getPermission() != null) {
+                        permissionIdMap.put(p.getPermission(), p.getId());
+                    }
+                });
+
+        Set<String> existing = easyEntityQuery.queryable(PermissionDataScope.class)
+                .toList()
+                .stream()
+                .map(pds -> pds.getPermissionId() + ":" + pds.getDataScope())
+                .collect(Collectors.toSet());
+
+        List<PermissionDataScope> inserts = new ArrayList<>();
+        for (Map.Entry<String, List<DataScopeVO>> entry : dataScopes.entrySet()) {
+            String permissionId = permissionIdMap.get(entry.getKey());
+            if (permissionId == null) {
                 continue;
             }
-            for (Permission child : permission.getChildren()) {
-                child.setParentId(permission.getId());
+            for (DataScopeVO dataScope : entry.getValue()) {
+                String scope = dataScope.getDataScope();
+                if (scope == null || !existing.add(permissionId + ":" + scope)) {
+                    continue;
+                }
+                PermissionDataScope pds = new PermissionDataScope();
+                pds.setPermissionId(permissionId);
+                pds.setDataScope(scope);
+                inserts.add(pds);
             }
         }
 
-        easyEntityQuery.insertable(permissions).executeRows();
+        if (!inserts.isEmpty()) {
+            easyEntityQuery.insertable(inserts).executeRows();
+        }
     }
 
     /**

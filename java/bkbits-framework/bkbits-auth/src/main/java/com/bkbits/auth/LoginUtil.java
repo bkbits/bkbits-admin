@@ -143,16 +143,7 @@ public class LoginUtil {
         if (token.isBlank()) {
             return null;
         }
-        Object loginId;
-        try {
-            loginId = StpUtil.getLoginIdByToken(token);
-        } catch (Exception e) {
-            return null;
-        }
-        if (loginId == null) {
-            return null;
-        }
-        SaSession session = StpUtil.getSessionByLoginId(loginId, false);
+        SaSession session = StpUtil.getTokenSessionByToken(token);
         if (session == null) {
             return null;
         }
