@@ -7,7 +7,7 @@ import org.noear.solon.core.handle.Filter;
 import org.noear.solon.core.handle.FilterChain;
 
 @Slf4j
-@Component
+@Component(index = -9999999)
 public class ApiMonitorFilter implements Filter {
     @Override
     public void doFilter(Context ctx, FilterChain chain) throws Throwable {
@@ -17,7 +17,7 @@ public class ApiMonitorFilter implements Filter {
             chain.doFilter(ctx);
         } finally {
             long costTime = System.nanoTime() - nanoTime;
-            log.info("api monitor: url={}, cost={}ms", costTime, nanoTime / 1_000_000);
+            log.info("api monitor: url={}, cost={}ms", url, costTime / 1_000_000);
         }
     }
 }

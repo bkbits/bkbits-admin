@@ -34,7 +34,7 @@ public class PermissionQueryDTO {
 
     @ApiModelProperty("名称")
     @EasyWhereCondition
-    private String name;
+    private String label;
 
     @ApiModelProperty("组件")
     @EasyWhereCondition

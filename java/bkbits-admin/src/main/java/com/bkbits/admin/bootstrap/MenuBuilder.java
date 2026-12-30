@@ -17,10 +17,10 @@ import java.util.Map;
  * <p>以声明式方式构建权限目录/菜单/按钮树及其数据权限，示例：
  * <pre>{@code
  * MenuBuilded result = MenuBuilder.builder()
- *         .dir().name("系统管理").permission("admin.sys").path("/sys")
- *             .menu().name("菜单管理").permission("admin.sys.menu").component("System/Menu").path("menu")
- *                 .btn().name("菜单查询").permission("admin.sys.menu.query")
- *                     .data().name("仅自身部门").dataScope("OnlySelfDept")
+ *         .dir().label("系统管理").permission("admin.sys").path("/sys")
+ *             .menu().label("菜单管理").permission("admin.sys.menu").component("System/Menu").path("menu")
+ *                 .btn().label("菜单查询").permission("admin.sys.menu.query")
+ *                     .data().dataScope("OnlySelfDept")
  *                 .end()
  *             .end()
  *         .end()
@@ -30,7 +30,7 @@ import java.util.Map;
  * }</pre>
  *
  * <p>节点语义：{@code dir=目录(D)}、{@code menu=菜单(M)}、{@code btn=按钮(B)}，节点默认启用；
- * {@code data=数据域}，挂接在菜单/按钮之下（权限类型见 {@link BaseConstants#PERMISSION_DIRECTORY}
+ * {@code data=数据域}，挂接在查询按钮（{@code xx.query}）之下（权限类型见 {@link BaseConstants#PERMISSION_DIRECTORY}
  * 等常量）。{@code btn} 与 {@code data} 为叶节点，无需 {@code end()} 闭合，
  * 新建兄弟节点或调用 {@code end()} 时自动收尾；{@code end()} 只用于结束（或略过）目录/菜单层级。
  *
@@ -110,29 +110,29 @@ public class MenuBuilder {
     }
 
     /**
-     * 为当前权限节点（按钮或菜单）添加数据域。
+     * 为当前查询按钮添加数据域。
      *
      * @return this
      */
     public MenuBuilder data() {
-        Permission owner = currentPermission("data 节点必须挂接在菜单/按钮权限之下");
+        Permission owner = currentPermission("data 节点必须挂接在查询权限之下");
+        String permission = owner.getPermission();
+        if (permission == null || !permission.endsWith(".query")) {
+            throw new IllegalStateException("data 节点必须挂接在 .query 权限之下");
+        }
         currentData = new DataScopeVO(null, null);
         dataScopeEntries.add(new DataScopeEntry(owner, currentData));
         return this;
     }
 
     /**
-     * 设置当前节点名称。
+     * 设置当前节点标签名。
      *
-     * @param name 名称
+     * @param label 标签名
      * @return this
      */
-    public MenuBuilder name(String name) {
-        if (currentData != null) {
-            currentData.setName(name);
-        } else {
-            currentPermission("当前没有可设置的节点，请先调用 dir/menu/btn/data").setLabel(name);
-        }
+    public MenuBuilder label(String label) {
+        requirePermission("label").setLabel(label);
         return this;
     }
 
@@ -143,7 +143,7 @@ public class MenuBuilder {
      * @return this
      */
     public MenuBuilder permission(String permission) {
-        requirePermission("permission").setName(permission);
+        requirePermission("permission").setPermission(permission);
         return this;
     }
 
@@ -218,9 +218,12 @@ public class MenuBuilder {
 
         Map<String, List<DataScopeVO>> dataScopes = new LinkedHashMap<>();
         for (DataScopeEntry entry : dataScopeEntries) {
-            String permission = entry.owner().getName();
+            String permission = entry.owner().getPermission();
             if (permission == null || permission.isBlank()) {
                 throw new IllegalStateException("数据域必须挂接在设置了 permission 的权限节点下");
+            }
+            if (!permission.endsWith(".query")) {
+                throw new IllegalStateException("数据域必须挂接在 .query 权限节点下：" + permission);
             }
             dataScopes.computeIfAbsent(permission, key -> new ArrayList<>()).add(entry.dataScope());
         }

@@ -2,10 +2,14 @@ package com.bkbits.cache.config;
 
 import org.noear.redisx.RedisClient;
 import org.noear.solon.annotation.Bean;
+import org.noear.solon.annotation.Condition;
 import org.noear.solon.annotation.Configuration;
 import org.noear.solon.annotation.Inject;
 import org.noear.solon.cache.jedis.RedisCacheService;
 import org.noear.solon.data.cache.CacheService;
+import org.noear.solon.data.cache.CacheTagsService;
+import org.noear.solon.data.cache.CacheTagsServiceImpl;
+import org.noear.solon.data.cache.LocalCacheService;
 
 /**
  * cache 配置。
@@ -23,20 +27,24 @@ import org.noear.solon.data.cache.CacheService;
 @Configuration
 public class CacheConfig {
 
-    /**
-     * 注册默认缓存服务；未配置 {@code cache.redis} 时不注册。
-     */
     @Bean
     public CacheService cacheService(
-            @Inject("${solon.redis}") RedisCacheService cacheService
+            @Inject("${solon.cache}") RedisCacheService redisCacheService
     ) {
-        return cacheService;
+        return redisCacheService;
+    }
+
+    @Bean
+    public CacheTagsService cacheTagsService(
+            @Inject CacheService cacheService
+    ) {
+        return new CacheTagsServiceImpl(cacheService);
     }
 
     @Bean
     public RedisClient redisClient(
-            @Inject("${solon.redis}") RedisCacheService cacheService
+            @Inject("${solon.cache}") RedisCacheService redisCacheService
     ) {
-        return cacheService.client();
+        return redisCacheService.client();
     }
 }

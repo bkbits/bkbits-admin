@@ -11,6 +11,7 @@ import org.noear.snack4.codec.TypeRef;
 import org.noear.solon.annotation.Component;
 import org.noear.solon.annotation.Inject;
 import org.noear.solon.data.annotation.Cache;
+import org.noear.solon.data.annotation.CacheRemove;
 import org.noear.solon.data.cache.CacheTagsService;
 
 import java.lang.reflect.Type;
@@ -64,7 +65,7 @@ public class AuthServiceImpl implements AuthService, BaseConstants, AuthConstant
     }
 
     @Override
-    public List<String> getUserPermissionDataScopes(@NonNull String userId, @NonNull String permissionName) {
+    public List<String> getUserPermissionDataScopes(@NonNull String userId, @NonNull String permission) {
         List<String> dataScopes = new ArrayList<>();
 
         List<String> roleIds = getRoleIdsByUserId(userId);
@@ -76,7 +77,7 @@ public class AuthServiceImpl implements AuthService, BaseConstants, AuthConstant
             }
 
             // 获取角色权限数据域
-            dsList = getUserPermissionDataScopes(roleId, permissionName);
+            dsList = getUserPermissionDataScopes(roleId, permission);
             if (CollectionUtil.isNotEmpty(dsList)) {
                 dataScopes.addAll(dsList);
             }
@@ -107,15 +108,15 @@ public class AuthServiceImpl implements AuthService, BaseConstants, AuthConstant
                 .toList();
     }
 
-    @Cache(key = CACHE_PREFIX_AUTH + "rolePermissionDS:#{roleId}:#{permissionName}",
+    @Cache(key = CACHE_PREFIX_AUTH + "rolePermissionDS:#{roleId}:#{permission}",
             tags = CACHE_TAG_AUTH_ROLE_CACHED + ",Role-#{roleId}")
-    private List<String> getRoleDataScopes(@NonNull String roleId, @NonNull String permissionName) {
+    private List<String> getRoleDataScopes(@NonNull String roleId, @NonNull String permission) {
         return easyEntityQuery.queryable(RolePermissionDataScopeRel.class)
                 .where(r -> {
                     r.roleId().eq(roleId);
                     r.permissionId().eq(
                             r.expression().subQueryable(Permission.class)
-                                    .where(p -> p.name().eq(permissionName))
+                                    .where(p -> p.permission().eq(permission))
                                     .selectColumn(p -> p.id())
                     );
                 })
@@ -125,21 +126,22 @@ public class AuthServiceImpl implements AuthService, BaseConstants, AuthConstant
 
     @Cache(key = CACHE_PREFIX_AUTH + "rolePermission:#{roleId}", tags = CACHE_TAG_AUTH_ROLE_CACHED + ",Role-#{roleId}")
     @Override
-    public List<String> getPermissionNamesByRoleId(@NonNull String roleId) {
+    public List<String> getPermissionsByRoleId(@NonNull String roleId) {
         return easyEntityQuery.queryable(Permission.class)
                 .where(p -> {
                     p.status().eq(STATUS_ENABLED);
                     p.roleList().any(r -> r.id().eq(roleId));
+                    p.permission().isNotNull();
                 })
-                .selectColumn(p -> p.name())
+                .selectColumn(p -> p.permission())
                 .toList();
     }
 
     @Override
-    public List<String> getPermissionNamesByUserId(@NonNull String userId) {
+    public List<String> getPermissionsByUserId(@NonNull String userId) {
         List<String> roleIds = getRoleIdsByUserId(userId);
         return roleIds.stream()
-                .map(aopSelf::getPermissionNamesByRoleId)
+                .map(aopSelf::getPermissionsByRoleId)
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
     }

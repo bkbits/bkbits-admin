@@ -215,9 +215,13 @@ public class ExceptionFilter implements Filter {
                 throw cause;
             }
 
-            if (cause instanceof ServiceException ||
-                    cause instanceof StatusException) {
-                break;
+            if (cause instanceof ServiceException serviceException) {
+                writeJson(context, Result.fail(serviceException.getCode(), serviceException.getMessage()));
+                return true;
+            }
+            if (cause instanceof StatusException statusException) {
+                writeStatus(context, statusException.getCode(), statusException.getMessage());
+                return true;
             }
 
         } while ((cause = cause.getCause()) != null);

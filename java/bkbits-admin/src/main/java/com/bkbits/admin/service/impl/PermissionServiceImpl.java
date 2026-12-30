@@ -120,7 +120,7 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
                     .required("父权限不存在");
         }
         easyEntityQuery.updatable(permission).executeRows(1, "找不到权限");
-        if (permission.getName() != null || permission.getStatus() != null) {
+        if (permission.getPermission() != null || permission.getStatus() != null) {
             authService.clearRoleCache();
         }
     }
@@ -142,7 +142,7 @@ public class PermissionServiceImpl implements PermissionService, BaseConstants, 
                     .selectColumn(p -> p.children().count())
                     .singleNotNull("找不到权限");
             if (count > 0) {
-                throw new ServiceException("权限 [" + permission.getName() + "] 子权限不为空");
+                throw new ServiceException("权限 [" + permission.getPermission() + "] 子权限不为空");
             }
         }
 

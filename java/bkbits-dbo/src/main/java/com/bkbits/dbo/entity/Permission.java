@@ -40,8 +40,8 @@ public class Permission implements IGenId, ICreateBy, IUpdateBy, CollectionUtil.
     @ApiModelProperty(value = "权限标签名", notes = "对外展示的标签名")
     private String label;
 
-    @ApiModelProperty(value = "权限名称", notes = "权限应该用 '.' 作为分隔符")
-    private String name;
+    @ApiModelProperty(value = "权限", notes = "权限应该用 '.' 作为分隔符")
+    private String permission;
 
     @ApiModelProperty(value = "路径", notes = "/开头为绝对路径，否则为基于父级权限的相对路径")
     private String path;

@@ -44,25 +44,25 @@ public interface AuthService {
     /**
      * 获取用户针对某个菜单权限的数据域
      *
-     * @param userId         用户id
-     * @param permissionName 权限名称
+     * @param userId     用户id
+     * @param permission 权限
      * @return 数据域列表
      */
-    List<String> getUserPermissionDataScopes(@NonNull String userId, @NonNull String permissionName);
+    List<String> getUserPermissionDataScopes(@NonNull String userId, @NonNull String permission);
 
     /**
-     * 获取角色权限名称列表
+     * 获取角色权限列表
      *
      * @param roleId 角色id
-     * @return 权限名列表
+     * @return 权限列表
      */
-    List<String> getPermissionNamesByRoleId(@NonNull String roleId);
+    List<String> getPermissionsByRoleId(@NonNull String roleId);
 
     /**
-     * 获取用户所有权限名
+     * 获取用户所有权限
      *
      * @param userId 用户id
-     * @return 权限名称
+     * @return 权限列表
      */
-    List<String> getPermissionNamesByUserId(@NonNull String userId);
+    List<String> getPermissionsByUserId(@NonNull String userId);
 }

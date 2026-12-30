@@ -21,7 +21,7 @@ public class BkbitsStpInterface implements StpInterface, BaseConstants {
 
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
-        return authService.getPermissionNamesByUserId(String.valueOf(loginId));
+        return authService.getPermissionsByUserId(String.valueOf(loginId));
     }
 
     @Override

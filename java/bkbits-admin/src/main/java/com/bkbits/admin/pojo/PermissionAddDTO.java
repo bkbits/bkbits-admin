@@ -29,7 +29,7 @@ public class PermissionAddDTO {
 
     @ApiModelProperty("权限（用 . 作为分隔符）")
     @NotBlank
-    private String name;
+    private String permission;
 
     @ApiModelProperty("排序")
     private Integer sort;
