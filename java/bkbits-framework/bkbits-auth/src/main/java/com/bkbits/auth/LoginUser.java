@@ -18,9 +18,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class LoginUser implements SaJsonType {
-    @ApiModelProperty("令牌")
-    private String token;
-
     @ApiModelProperty("用户id")
     private String userId;
 

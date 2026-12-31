@@ -1,7 +1,8 @@
 package com.bkbits.auth;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -29,7 +30,6 @@ import lombok.experimental.UtilityClass;
  */
 @UtilityClass
 public class LoginUtil {
-
     /**
      * 登录用户在会话中的属性键
      */
@@ -47,7 +47,6 @@ public class LoginUtil {
     public LoginUser login(@NotNull LoginUser loginUser) {
         StpUtil.login(loginUser.getUserId());
         LoginUser stored = LoginUser.builder()
-                .token(StpUtil.getTokenValue())
                 .userId(loginUser.getUserId())
                 .userName(loginUser.getUserName())
                 .loginTime(loginUser.getLoginTime())
@@ -140,7 +139,8 @@ public class LoginUtil {
      * @return 登录用户信息或 null
      */
     public @Nullable LoginUser getLoginUserByToken(@NotNull String token) {
-        if (token.isBlank()) {
+        token = token.trim();
+        if (token.isEmpty()) {
             return null;
         }
         SaSession session = StpUtil.getStpLogic().getTokenSessionByToken(token, false);
@@ -224,41 +224,75 @@ public class LoginUtil {
         StpUtil.endSwitch();
     }
 
+
+    private @Nullable LoginInfo getLoginInfo(@NotNull String sessionId) {
+        SaSession session = StpUtil.getSessionBySessionId(sessionId);
+        if (session == null) {
+            return null;
+        }
+        List<SaTerminalInfo> terminalInfos = StpUtil.getTerminalListByLoginId(session.getLoginId());
+        List<LoginTerminal> terminalList = new ArrayList<>();
+        String userId = String.valueOf(session.getLoginId());
+        String userName = null;
+        for (SaTerminalInfo terminalInfo : terminalInfos) {
+            LoginUser loginUser = getLoginUserByToken(terminalInfo.getTokenValue());
+            if (loginUser == null) {
+                continue;
+            }
+            userName = loginUser.getUserName();
+            terminalList.add(
+                    LoginTerminal.builder()
+                            .token(maskSensitive(terminalInfo.getTokenValue()))
+                            .loginTime(loginUser.getLoginTime())
+                            .ip(loginUser.getIp())
+                            .device(loginUser.getDevice())
+                            .deptId(loginUser.getDeptId())
+                            .build()
+            );
+        }
+        if (terminalList.isEmpty() || userName == null) {
+            return null;
+        }
+
+        terminalList.sort(Comparator.comparing(LoginTerminal::getLoginTime).reversed());
+
+        return LoginInfo.builder()
+                .userId(userId)
+                .userName(userName)
+                .terminalList(Collections.unmodifiableList(terminalList))
+                .build();
+    }
+
     /**
      * 分页查询在线登录用户。
      *
      * @param pageQuery 分页参数
      * @return 分页结果
      */
-    public PageResult<LoginUser> pageLoginUser(@NotNull PageQuery pageQuery) {
+    public PageResult<LoginInfo> pageLoginUser(@NotNull PageQuery pageQuery) {
+        int total = LoginCounter.getTotal();
+
+        int size = Math.toIntExact(pageQuery.getPageSize());
+        int start = Math.toIntExact((pageQuery.getPage() - 1) * size);
+        if (start > total) {
+            return PageResult.page(total, Collections.emptyList());
+        }
+
         String prefix = StpUtil.getStpLogic().splicingKeyTokenValue("");
-        List<String> tokenList = StpUtil.searchTokenValue(
+        List<String> sessionIdList = StpUtil.searchSessionId(
                 "",
-                0,
-                -1,
-                false);
+                start,
+                size << 1,
+                false
+        );
 
-        List<LoginUser> all = tokenList.stream()
-                .map(key -> key.startsWith(prefix) ? key.substring(prefix.length()) : key)
-                .map(LoginUtil::getLoginUserByToken)
-                .filter(Objects::nonNull)
+        List<LoginInfo> loginInfoList = sessionIdList.stream()
+                .map(LoginUtil::getLoginInfo)
+                .filter(Predicate.not(Objects::isNull))
+                .limit(size)
                 .collect(Collectors.toList());
 
-        List<LoginUser> userList = all.stream()
-                .skip((pageQuery.getPage() - 1) * pageQuery.getPageSize())
-                .limit(pageQuery.getPageSize())
-                .map(user -> LoginUser.builder()
-                        .token(maskSensitive(user.getToken()))
-                        .userId(user.getUserId())
-                        .userName(user.getUserName())
-                        .loginTime(user.getLoginTime())
-                        .ip(user.getIp())
-                        .device(user.getDevice())
-                        .deptId(user.getDeptId())
-                        .build())
-                .collect(Collectors.toList());
-
-        return PageResult.page(all.size(), userList);
+        return PageResult.page(total, loginInfoList);
     }
 
     /**

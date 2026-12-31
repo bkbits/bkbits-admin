@@ -5,7 +5,7 @@ import com.bkbits.admin.mapper.UserMapper;
 import com.bkbits.admin.pojo.*;
 import com.bkbits.admin.service.RoleService;
 import com.bkbits.admin.service.UserService;
-import com.bkbits.auth.LoginUser;
+import com.bkbits.auth.LoginInfo;
 import com.bkbits.auth.LoginUtil;
 import com.bkbits.core.PageQuery;
 import com.bkbits.core.PageResult;
@@ -48,14 +48,13 @@ public class UserController {
     /**
      * 分页查询在线用户。
      *
-     * @param dto 查询参数
      * @return 分页结果
      */
     @ApiOperation("查询在线用户")
     @Get
     @Mapping("/queryLoginUser")
     @SaCheckPermission("admin.user.queryLoginUser")
-    public PageResult<LoginUser> queryLoginUser() {
+    public PageResult<LoginInfo> queryLoginUser() {
         return LoginUtil.pageLoginUser(PageQuery.current());
     }
 
