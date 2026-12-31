@@ -150,7 +150,6 @@ public class UserController {
         String password = passwordEncrypt.decrypt(user.getPassword());
         password = passwordEncrypt.hash(password);
         user.setPassword(password);
-        userService.add(user, dto.getDeptId());
         return Result.ok();
     }
 

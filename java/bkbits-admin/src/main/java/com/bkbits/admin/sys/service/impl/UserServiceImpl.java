@@ -49,7 +49,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getByUserId(String userId) {
         return easyEntityQuery.queryable(User.class)
-                .include(o -> o.roleList())
+                .include2((context, u) -> {
+                    context.query(u.roleList());
+                    context.query(u.deptList());
+                })
                 .whereById(ValidUtil.requireString(userId, "用户编号不能为空"))
                 .singleOrNull();
     }
@@ -57,6 +60,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getByUserName(String userName) {
         return easyEntityQuery.queryable(User.class)
+                .include2((context, u) -> {
+                    context.query(u.roleList());
+                    context.query(u.deptList());
+                })
                 .where(o -> o.userName().eq(ValidUtil.requireString(userName, "用户名不能为空")))
                 .singleOrNull();
     }

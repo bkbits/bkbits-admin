@@ -1,5 +1,6 @@
 package com.bkbits.admin.sys.mapper;
 
+import com.bkbits.admin.sys.pojo.UpdateMyInfoDTO;
 import com.bkbits.admin.sys.pojo.UserAddUpdateDTO;
 import com.bkbits.admin.sys.pojo.UserUpdateDTO;
 import com.bkbits.admin.sys.pojo.UserVO;
@@ -31,6 +32,8 @@ public interface UserMapper {
 
 
     User toUpdateEntity(UserUpdateDTO dto);
+
+    User toEntity(UpdateMyInfoDTO dto);
 
     /**
      * 实体转输出参数。

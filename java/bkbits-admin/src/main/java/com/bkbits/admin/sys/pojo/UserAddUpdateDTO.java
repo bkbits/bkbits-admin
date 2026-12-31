@@ -41,7 +41,4 @@ public class UserAddUpdateDTO {
     @ApiModelProperty("状态（E=启用,D=禁用）")
     @NotBlank
     private String status;
-
-    @ApiModelProperty("所属部门id")
-    private String deptId;
 }
