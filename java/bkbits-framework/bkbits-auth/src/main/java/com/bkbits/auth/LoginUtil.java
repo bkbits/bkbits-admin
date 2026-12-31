@@ -143,11 +143,12 @@ public class LoginUtil {
         if (token.isBlank()) {
             return null;
         }
-        SaSession session = StpUtil.getTokenSessionByToken(token);
+        SaSession session = StpUtil.getStpLogic().getTokenSessionByToken(token, false);
         if (session == null) {
             return null;
         }
-        return (LoginUser) session.get(LOGIN_USER_KEY);
+        Object loginUser = session.get(LOGIN_USER_KEY);
+        return loginUser instanceof LoginUser ? (LoginUser) loginUser : null;
     }
 
     /**
@@ -230,26 +231,34 @@ public class LoginUtil {
      * @return 分页结果
      */
     public PageResult<LoginUser> pageLoginUser(@NotNull PageQuery pageQuery) {
+        String prefix = StpUtil.getStpLogic().splicingKeyTokenValue("");
         List<String> tokenList = StpUtil.searchTokenValue(
                 "",
                 0,
                 -1,
                 false);
 
-        List<LoginUser> userList = tokenList.stream()
-                .skip((pageQuery.getPage() - 1) * pageQuery.getPageSize())
-                .limit(pageQuery.getPageSize())
-                .map((token) -> {
-                    LoginUser user = LoginUtil.getLoginUserByToken(token);
-                    if (user != null) {
-                        user.setToken(LoginUtil.maskSensitive(user.getToken()));
-                    }
-                    return user;
-                })
+        List<LoginUser> all = tokenList.stream()
+                .map(key -> key.startsWith(prefix) ? key.substring(prefix.length()) : key)
+                .map(LoginUtil::getLoginUserByToken)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        return PageResult.page(tokenList.size(), userList);
+        List<LoginUser> userList = all.stream()
+                .skip((pageQuery.getPage() - 1) * pageQuery.getPageSize())
+                .limit(pageQuery.getPageSize())
+                .map(user -> LoginUser.builder()
+                        .token(maskSensitive(user.getToken()))
+                        .userId(user.getUserId())
+                        .userName(user.getUserName())
+                        .loginTime(user.getLoginTime())
+                        .ip(user.getIp())
+                        .device(user.getDevice())
+                        .deptId(user.getDeptId())
+                        .build())
+                .collect(Collectors.toList());
+
+        return PageResult.page(all.size(), userList);
     }
 
     /**

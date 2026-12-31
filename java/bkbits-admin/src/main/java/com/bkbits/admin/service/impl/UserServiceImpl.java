@@ -1,6 +1,5 @@
 package com.bkbits.admin.service.impl;
 
-import com.bkbits.admin.mapper.UserMapper;
 import com.bkbits.admin.pojo.UserQueryDTO;
 import com.bkbits.admin.pojo.UserVO;
 import com.bkbits.admin.service.UserService;
@@ -8,9 +7,7 @@ import com.bkbits.core.PageQuery;
 import com.bkbits.core.PageResult;
 import com.bkbits.dbo.entity.User;
 import com.bkbits.dbo.entity.UserDeptRel;
-import com.bkbits.dbo.entity.UserRoleRel;
 import com.bkbits.encrypt.IPasswordEncrypt;
-import com.bkbits.orm.EasyPager;
 import com.bkbits.orm.PageUtil;
 import com.bkbits.util.StringUtil;
 import com.bkbits.util.ValidUtil;
@@ -20,8 +17,6 @@ import org.noear.solon.annotation.Inject;
 import org.noear.solon.data.annotation.Transaction;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Component
 public class UserServiceImpl implements UserService {
@@ -117,12 +112,6 @@ public class UserServiceImpl implements UserService {
         ValidUtil.requireNotNull(userId, "用户编号不能为空");
         ValidUtil.requireNotNull(password, "密码不能为空");
 
-        String oldPasswordHash = easyEntityQuery.queryable(User.class)
-                .whereById(userId)
-                .selectColumn(u -> u.password())
-                .singleNotNull("找不到用户");
-
-        ValidUtil.requireTrue(passwordEncrypt.match(password, oldPasswordHash), "原密码不匹配");
         String passwordHash = passwordEncrypt.hash(password);
         easyEntityQuery.updatable(User.class)
                 .whereById(userId)

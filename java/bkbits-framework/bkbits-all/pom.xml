@@ -39,6 +39,10 @@
         </dependency>
         <dependency>
             <groupId>com.bkbits</groupId>
+            <artifactId>bkbits-serialization</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.bkbits</groupId>
             <artifactId>bkbits-id</artifactId>
         </dependency>
         <dependency>

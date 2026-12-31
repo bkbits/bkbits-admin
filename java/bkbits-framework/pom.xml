@@ -40,6 +40,7 @@
         <module>bkbits-id</module>
         <module>bkbits-monitor</module>
         <module>bkbits-exception</module>
+        <module>bkbits-serialization</module>
     </modules>
 
 
@@ -118,6 +119,11 @@
             <dependency>
                 <groupId>com.bkbits</groupId>
                 <artifactId>bkbits-exception</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.bkbits</groupId>
+                <artifactId>bkbits-serialization</artifactId>
                 <version>${revision}</version>
             </dependency>
         </dependencies>

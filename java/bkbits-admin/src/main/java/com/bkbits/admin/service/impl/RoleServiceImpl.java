@@ -180,7 +180,9 @@ public class RoleServiceImpl implements RoleService, AuthConstants {
     @Override
     public void bingRolePermissionDataScopes(String roleId, String permissionId, List<String> dataScopes) {
         List<String> permissionDataScopes = easyEntityQuery.queryable(PermissionDataScope.class)
-                .whereById(ValidUtil.requireString(permissionId, "权限编号不能为空"))
+                .where(p -> p.permissionId().eq(
+                        ValidUtil.requireString(permissionId, "权限编号不能为空")
+                ))
                 .selectColumn(p -> p.dataScope())
                 .toList();
 

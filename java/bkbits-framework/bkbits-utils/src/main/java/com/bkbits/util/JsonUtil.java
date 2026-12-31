@@ -37,37 +37,7 @@ public class JsonUtil {
     /**
      * 容器中的 JSON 序列化器
      */
-    private static final Serializer<String> serializer = Solon.app().serializers().get(SerializerNames.AT_JSON);
-
-    /**
-     * 容器中的 JSON typed 序列化器（输出附带 {@code @type} 类信息）
-     */
-    private static final Serializer<String> serializerTyped = Solon.app()
-            .serializers()
-            .get(SerializerNames.AT_JSON_TYPED);
-
-    /**
-     * 反序列化附带类信息的 JSON 字符串，按 {@code @type} 还原为原始具体类型。
-     *
-     * @param json JSON 字符串
-     * @param <T>  目标类型（由调用方按 {@code @type} 对应类型指定）
-     * @return 还原后的对象；若 JSON 中无 {@code @type}，则返回 {@code Map} 等通用结构
-     */
-    @SneakyThrows
-    public static <T> T parseTyped(String json) {
-        return (T) serializerTyped.deserialize(json, Object.class);
-    }
-
-    /**
-     * 序列化对象为 JSON 字符串，并附带类信息（{@code @type} 字段）。
-     *
-     * @param obj 待序列化对象
-     * @return 附带类信息的 JSON 字符串
-     */
-    @SneakyThrows
-    public static String stringifyTyped(Object obj) {
-        return serializerTyped.serialize(obj);
-    }
+    private static final Serializer<String> serializer = Solon.app().serializers().jsonOf();
 
     /**
      * 反序列化 JSON 字符串为指定类型对象。

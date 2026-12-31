@@ -1,11 +1,9 @@
 package com.bkbits.cache.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.noear.redisx.RedisClient;
 import org.noear.solon.Solon;
-import org.noear.solon.annotation.Bean;
-import org.noear.solon.annotation.Condition;
-import org.noear.solon.annotation.Configuration;
-import org.noear.solon.annotation.Inject;
+import org.noear.solon.annotation.*;
 import org.noear.solon.cache.jedis.RedisCacheService;
 import org.noear.solon.data.cache.CacheService;
 import org.noear.solon.data.cache.CacheTagsService;
@@ -26,14 +24,14 @@ import org.noear.solon.serialization.SerializerNames;
  *   maxTotal: 200
  * </pre>
  */
+@Slf4j
 @Configuration
 public class CacheConfig {
-
     @Bean
     public CacheService cacheService(
             @Inject("${solon.cache}") RedisCacheService redisCacheService
     ) {
-        redisCacheService.serializer(Solon.app().serializers().get(SerializerNames.AT_JSON_TYPED));
+        redisCacheService.serializer(Solon.app().serializers().jsonOf());
         return redisCacheService;
     }
 
