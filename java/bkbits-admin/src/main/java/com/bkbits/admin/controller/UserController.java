@@ -5,8 +5,8 @@ import com.bkbits.admin.mapper.UserMapper;
 import com.bkbits.admin.pojo.*;
 import com.bkbits.admin.service.RoleService;
 import com.bkbits.admin.service.UserService;
-import com.bkbits.auth.LoginInfo;
 import com.bkbits.auth.LoginUtil;
+import com.bkbits.auth.OnlineUser;
 import com.bkbits.core.PageQuery;
 import com.bkbits.core.PageResult;
 import com.bkbits.core.Result;
@@ -21,6 +21,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.noear.solon.annotation.*;
+import org.noear.solon.validation.annotation.NotBlank;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.util.List;
@@ -31,6 +33,7 @@ import java.util.List;
 @Api("用户接口")
 @Controller
 @Mapping("/api/sys/user")
+@Valid
 public class UserController {
     @Inject
     private EasyEntityQuery easyEntityQuery;
@@ -52,10 +55,25 @@ public class UserController {
      */
     @ApiOperation("查询在线用户")
     @Get
-    @Mapping("/queryLoginUser")
-    @SaCheckPermission("admin.user.queryLoginUser")
-    public PageResult<LoginInfo> queryLoginUser() {
-        return LoginUtil.pageLoginUser(PageQuery.current());
+    @Mapping("/online")
+    @SaCheckPermission("admin.user.online")
+    public PageResult<OnlineUser> queryOnlineUser() {
+        return LoginUtil.pageOnlineUser(PageQuery.current());
+    }
+
+    @ApiOperation("强制用户下线")
+    @Post
+    @Mapping("/kickout")
+    @SaCheckPermission("admin.user.kickout")
+    public Result<?> kickout(@Validated @Body KickoutUserDTO dto) {
+        String userId = StringUtil.trim(dto.getUserId());
+        String onlineId = StringUtil.trim(dto.getOnlineId());
+        if (onlineId == null) { // 强制用户所有登录设备下线
+            LoginUtil.kickoutByUserId(userId);
+        } else { // 强制某一个登录下线
+            LoginUtil.kickoutByOnlineId(userId, onlineId);
+        }
+        return Result.ok();
     }
 
     /**
@@ -68,7 +86,7 @@ public class UserController {
     @Get
     @Mapping("/query")
     @SaCheckPermission("admin.user.query")
-    public PageResult<UserVO> query(UserQueryDTO dto) {
+    public PageResult<UserVO> query(@Validated UserQueryDTO dto) {
         return easyEntityQuery.queryable(User.class)
                 .whereObject(dto)
                 .selectAutoInclude(UserVO.class)
@@ -85,7 +103,7 @@ public class UserController {
     @Get
     @Mapping("/getByUserId")
     @SaCheckPermission("admin.user.query")
-    public Result<UserVO> getByUserId(@ApiParam("用户编号") @Param("userId") String userId) {
+    public Result<UserVO> getByUserId(@ApiParam("用户编号") @Param("userId") @NotBlank String userId) {
         return Result.ok(
                 easyEntityQuery.queryable(User.class)
                         .whereById(userId)
@@ -104,7 +122,7 @@ public class UserController {
     @Get
     @Mapping("/getByUserName")
     @SaCheckPermission("admin.user.query")
-    public Result<UserVO> getByUserName(@ApiParam("用户名") @Param("userName") String userName) {
+    public Result<UserVO> getByUserName(@ApiParam("用户名") @Param("userName") @NotBlank String userName) {
         return Result.ok(
                 easyEntityQuery.queryable(User.class)
                         .where(u -> u.userName().eq(userName))
@@ -185,8 +203,13 @@ public class UserController {
     @Mapping("/remove")
     @SaCheckPermission("admin.user.remove")
     @Log(value = "删除用户", module = "用户管理", type = Log.DELETE)
-    public Result<Void> remove(@Body IdDTO dto) {
+    public Result<Void> remove(@Validated @Body IdDTO dto) {
+        if (LoginUtil.getLoginUserId().equals(dto.getId())) {
+            return Result.fail("不能删除自己");
+        }
         userService.removeById(dto.getId());
+        LoginUtil.kickoutByUserId(dto.getId());
+
         return Result.ok();
     }
 

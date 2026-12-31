@@ -17,6 +17,7 @@ import org.noear.solon.annotation.Mapping;
 import org.noear.solon.annotation.Param;
 import org.noear.solon.annotation.Post;
 import org.noear.solon.core.handle.UploadedFile;
+import org.noear.solon.validation.annotation.Valid;
 
 /**
  * 文件上传接口。
@@ -24,6 +25,7 @@ import org.noear.solon.core.handle.UploadedFile;
 @Api("文件上传接口")
 @Controller
 @Mapping("/api/file")
+@Valid
 public class FileController {
 
     @Inject

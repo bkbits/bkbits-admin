@@ -30,6 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.noear.solon.annotation.*;
 import org.noear.solon.core.exception.StatusException;
 import org.noear.solon.core.handle.Context;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
@@ -41,6 +42,7 @@ import java.time.LocalDateTime;
 @Api("认证接口")
 @Controller
 @Mapping("/api")
+@Valid
 public class AuthController implements AdminParamConstants, BaseConstants {
     @Inject
     private IPasswordEncrypt passwordEncrypt;
@@ -225,7 +227,7 @@ public class AuthController implements AdminParamConstants, BaseConstants {
     @ApiOperation("修改我的密码")
     @Get
     @Mapping("/modifyMyPasswordDTO")
-    public Result<?> modifyMyPassword(@Body ModifyMyPasswordDTO modifyMyPasswordDTO) {
+    public Result<?> modifyMyPassword(@Validated @Body ModifyMyPasswordDTO modifyMyPasswordDTO) {
         // 获取密码复杂度设置
         int complex = paramService.getInt(ParamConstants.PARAM_SYS_PASSWORD_LEVEL, 3);
         complex = Math.clamp(complex, 0, 4);

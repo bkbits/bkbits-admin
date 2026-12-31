@@ -17,6 +17,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.noear.solon.annotation.*;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 /**
@@ -25,6 +26,7 @@ import org.noear.solon.validation.annotation.Validated;
 @Api("系统参数接口")
 @Controller
 @Mapping("/api/sys/param")
+@Valid
 public class ParamController {
 
     @Inject
@@ -111,7 +113,7 @@ public class ParamController {
     @Mapping("/remove")
     @SaCheckPermission("admin.param.remove")
     @Log(value = "删除参数", module = "参数管理", type = Log.DELETE, args = true)
-    public Result<Void> remove(@Body IdDTO dto) {
+    public Result<Void> remove(@Validated @Body IdDTO dto) {
         paramService.removeById(dto.getId());
         return Result.ok();
     }

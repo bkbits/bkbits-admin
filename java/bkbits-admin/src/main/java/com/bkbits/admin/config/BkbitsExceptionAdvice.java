@@ -5,18 +5,13 @@ import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
 import cn.dev33.satoken.exception.SaTokenException;
 import com.bkbits.core.ErrorCodes;
-import com.bkbits.core.exception.ServiceException;
+import com.bkbits.core.Result;
 import com.bkbits.exception.ExceptionAdvice;
 import com.bkbits.exception.annotations.ExceptionHandler;
-import com.easy.query.core.exception.EasyQueryConcurrentException;
-import com.easy.query.core.exception.EasyQueryException;
-import com.easy.query.core.exception.EasyQueryFindNotNullException;
-import com.easy.query.core.exception.EasyQueryFirstNotNullException;
-import com.easy.query.core.exception.EasyQueryRequiredException;
-import com.easy.query.core.exception.EasyQuerySingleMoreElementException;
-import com.easy.query.core.exception.EasyQuerySingleNotNullException;
+import com.easy.query.core.exception.*;
 import org.noear.solon.annotation.Component;
 import org.noear.solon.core.exception.StatusException;
+import org.noear.solon.validation.ValidatorException;
 
 /**
  * 异常处理器
@@ -48,9 +43,9 @@ public class BkbitsExceptionAdvice implements ExceptionAdvice {
             EasyQueryRequiredException.class,
             EasyQuerySingleMoreElementException.class
     })
-    public void handleEasyQueryBusinessException(EasyQueryException e) {
+    public Result<?> handleEasyQueryBusinessException(EasyQueryException e) {
         String message = e.getMessage();
-        throw new ServiceException(ErrorCodes.CODE_FAILURE, message != null ? message : "操作失败");
+        return Result.fail(ErrorCodes.CODE_FAILURE, message != null ? message : "操作失败");
     }
 
     /**
@@ -59,6 +54,11 @@ public class BkbitsExceptionAdvice implements ExceptionAdvice {
      */
     @ExceptionHandler(EasyQueryException.class)
     public void handleEasyQueryException(EasyQueryException e) {
-        throw new ServiceException(ErrorCodes.CODE_INTERNAL_ERROR, "内部错误");
+        throw new StatusException("内部错误", ErrorCodes.HTTP_INTERNAL_ERROR);
+    }
+
+    @ExceptionHandler(ValidatorException.class)
+    public Result<?> handleValidatorException(ValidatorException e) {
+        return Result.fail(ErrorCodes.CODE_ILLEGAL_PARAM, e.getMessage());
     }
 }

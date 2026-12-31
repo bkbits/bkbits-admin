@@ -25,6 +25,7 @@ import org.noear.solon.annotation.Inject;
 import org.noear.solon.annotation.Mapping;
 import org.noear.solon.annotation.Param;
 import org.noear.solon.annotation.Post;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.util.List;
@@ -35,6 +36,7 @@ import java.util.List;
 @Api("角色接口")
 @Controller
 @Mapping("/api/sys/role")
+@Valid
 public class RoleController {
     @Inject
     private UserService userService;
@@ -139,7 +141,7 @@ public class RoleController {
     @Get
     @Mapping("/getUsers")
     @SaCheckPermission("admin.role.query")
-    public PageResult<UserVO> listUsers(UserQueryRoleIdDTO dto) {
+    public PageResult<UserVO> listUsers(@Validated UserQueryRoleIdDTO dto) {
         return userService.pageUsers(dto, PageQuery.current());
     }
 

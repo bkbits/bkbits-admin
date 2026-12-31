@@ -8,7 +8,10 @@ import java.time.LocalDateTime;
 
 @Getter
 @Builder
-public class LoginTerminal {
+public class OnlineTerminal {
+    @ApiModelProperty(value = "在线id")
+    private String onlineId;
+
     @ApiModelProperty(value = "令牌", notes = "令牌为脱敏令牌")
     private String token;
 

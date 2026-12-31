@@ -14,6 +14,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.noear.solon.annotation.*;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.util.List;
@@ -24,6 +25,7 @@ import java.util.List;
 @Api("系统字典接口")
 @Controller
 @Mapping("/api/sys/dict")
+@Valid
 public class DictController {
 
     @Inject
@@ -124,7 +126,7 @@ public class DictController {
     @Mapping("/remove")
     @SaCheckPermission("admin.dict.remove")
     @Log(value = "删除字典", module = "字典管理", type = Log.DELETE)
-    public Result<Void> remove(@Body IdDTO dto) {
+    public Result<Void> remove(@Validated @Body IdDTO dto) {
         dictService.removeById(dto.getId());
         return Result.ok();
     }
@@ -168,7 +170,7 @@ public class DictController {
     @Mapping("/value/remove")
     @SaCheckPermission("admin.dict.update")
     @Log(value = "删除字典值", module = "字典管理", type = Log.DELETE)
-    public Result<Void> removeValue(@Body IdsDTO dto) {
+    public Result<Void> removeValue(@Validated @Body IdsDTO dto) {
         dictService.removeValue(dto.getIds());
         return Result.ok();
     }

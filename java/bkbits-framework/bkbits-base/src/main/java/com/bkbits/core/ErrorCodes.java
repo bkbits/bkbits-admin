@@ -20,6 +20,12 @@ public interface ErrorCodes {
 
 
     /**
+     * 非法的参数
+     */
+    int CODE_ILLEGAL_PARAM = 400;
+
+
+    /**
      * 参数错误
      */
     int HTTP_BAD_REQUEST = 400;
@@ -43,4 +49,9 @@ public interface ErrorCodes {
      * 函数不允许
      */
     int HTTP_METHOD_NOT_ALLOWED = 405;
+
+    /**
+     * 内部服务错误
+     */
+    int HTTP_INTERNAL_ERROR = 500;
 }

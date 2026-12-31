@@ -6,6 +6,8 @@ solon:
   app:
     name: bkbits
   env: dev
+  validation:
+    validateAll: true
   # 数据源配置
   dataSources:
     db1:

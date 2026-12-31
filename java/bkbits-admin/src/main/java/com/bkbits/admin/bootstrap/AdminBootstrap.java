@@ -74,6 +74,8 @@ public class AdminBootstrap {
                         .btn().label("用户编辑").permission("admin.user.update")
                         .btn().label("用户删除").permission("admin.user.remove")
                         .btn().label("在线用户查询").permission("admin.user.queryLoginUser")
+                        .btn().label("在线用户查询").permission("admin.user.online")
+                        .btn().label("强制下线").permission("admin.user.kickout")
                         .btn().label("重置密码").permission("admin.user.resetPassword")
                         .btn().label("分配角色").permission("admin.user.bind")
                     .end()

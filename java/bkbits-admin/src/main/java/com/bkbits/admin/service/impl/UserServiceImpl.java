@@ -103,6 +103,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transaction
     public void update(User user) {
+        user.setUserName(null); // 不能修改用户名
         easyEntityQuery.updatable(user).executeRows(1, "更新用户失败");
     }
 
@@ -124,7 +125,10 @@ public class UserServiceImpl implements UserService {
         String checkedUserId = ValidUtil.requireString(userId, "用户编号不能为空");
         // 逻辑删除用户数据
         easyEntityQuery.deletable(User.class)
-                .whereById(checkedUserId)
+                .where(u -> {
+                    u.userId().eq(checkedUserId);
+                    u.userName().ne("admin"); //不能删除admin用户
+                })
                 .executeRows(1, "删除用户失败");
     }
 

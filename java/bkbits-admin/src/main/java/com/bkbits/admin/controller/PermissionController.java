@@ -13,6 +13,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.noear.solon.annotation.*;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.List;
 @Api("权限接口")
 @Controller
 @Mapping("/api/sys/permission")
+@Valid
 public class PermissionController {
 
     @Inject
@@ -113,7 +115,7 @@ public class PermissionController {
     @Mapping("/remove")
     @SaCheckPermission("admin.permission.remove")
     @Log(value = "删除菜单", module = "菜单管理", type = Log.DELETE, args = true)
-    public Result<Void> removePermission(@Body IdsDTO dto) {
+    public Result<Void> removePermission(@Validated @Body IdsDTO dto) {
         permissionService.removePermissions(dto.getIds());
         return Result.ok();
     }

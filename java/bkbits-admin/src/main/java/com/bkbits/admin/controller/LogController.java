@@ -23,6 +23,7 @@ import org.noear.solon.annotation.Inject;
 import org.noear.solon.annotation.Mapping;
 import org.noear.solon.annotation.Param;
 import org.noear.solon.annotation.Post;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 import java.util.List;
@@ -35,6 +36,7 @@ import java.util.stream.Collectors;
 @Api("日志接口")
 @Controller
 @Mapping("/api/sys/log")
+@Valid
 public class LogController {
 
     @Inject

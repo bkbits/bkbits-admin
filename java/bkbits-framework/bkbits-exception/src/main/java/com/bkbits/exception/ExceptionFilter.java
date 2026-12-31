@@ -80,11 +80,11 @@ public class ExceptionFilter implements Filter {
                     );
                     adviceQueue.add(advicePriority);
                 }
-                if (adviceQueue.size() > before) {
-                    log.info("ExceptionAdvice: {} 扫描到 {} 个异常映射",
-                            advice.getClass().getName(),
-                            adviceQueue.size() - before);
-                }
+            }
+            if (adviceQueue.size() > before) {
+                log.info("ExceptionAdvice: {} 扫描到 {} 个异常映射",
+                        advice.getClass().getName(),
+                        adviceQueue.size() - before);
             }
         }
         // 根据优先级从大到小排序
@@ -150,7 +150,7 @@ public class ExceptionFilter implements Filter {
                 continue;
             }
             ExceptionAdviceHandler existing = registry.putIfAbsent(type, handler);
-            if (existing == handler) {
+            if (existing != handler) {
                 log.debug("ExceptionHandler {} 已注册异常类型 {}", handler, type.getName());
             } else {
                 log.warn("异常类型 {} 重复注册，保留 {}，跳过 {}", type.getName(), existing, handler);

@@ -14,6 +14,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.noear.solon.annotation.*;
+import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
 /**
@@ -22,6 +23,7 @@ import org.noear.solon.validation.annotation.Validated;
 @Api("部门管理接口")
 @Controller
 @Mapping("/api/sys/dept")
+@Valid
 public class DeptController {
 
     @Inject

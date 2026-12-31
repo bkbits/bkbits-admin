@@ -16,6 +16,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.noear</groupId>
+            <artifactId>solon-cache</artifactId>
+        </dependency>
+        <dependency>
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-solon-plugin</artifactId>
         </dependency>
@@ -31,7 +35,6 @@
         <dependency>
             <groupId>com.bkbits</groupId>
             <artifactId>bkbits-base</artifactId>
-            <version>${revision}</version>
         </dependency>
     </dependencies>
 </project>

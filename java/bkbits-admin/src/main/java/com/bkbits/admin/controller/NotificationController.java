@@ -12,6 +12,7 @@ import org.noear.solon.annotation.Controller;
 import org.noear.solon.annotation.Get;
 import org.noear.solon.annotation.Inject;
 import org.noear.solon.annotation.Mapping;
+import org.noear.solon.validation.annotation.Valid;
 
 /**
  * 通知控制器。
@@ -19,6 +20,7 @@ import org.noear.solon.annotation.Mapping;
 @Api("通知接口")
 @Controller
 @Mapping("/api/notification")
+@Valid
 public class NotificationController {
 
     @Inject

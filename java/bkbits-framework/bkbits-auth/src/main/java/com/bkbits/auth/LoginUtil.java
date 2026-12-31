@@ -1,24 +1,24 @@
 package com.bkbits.auth;
 
-import java.util.*;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import com.bkbits.core.PageQuery;
-import com.bkbits.core.PageResult;
-
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.SaTokenException;
 import cn.dev33.satoken.fun.SaFunction;
 import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.session.SaTerminalInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import com.bkbits.core.PageQuery;
+import com.bkbits.core.PageResult;
 import lombok.experimental.UtilityClass;
+import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.noear.solon.Solon;
+import org.noear.solon.data.cache.CacheService;
+
+import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * 登录工具类，基于 sa-token {@link StpUtil} 封装登录、会话与权限校验操作。
@@ -28,12 +28,17 @@ import lombok.experimental.UtilityClass;
  * 可通过 {@link #getLoginUser()} 等方法获取。
  * </p>
  */
+@Slf4j
 @UtilityClass
 public class LoginUtil {
     /**
      * 登录用户在会话中的属性键
      */
     private static final String LOGIN_USER_KEY = "LoginUser";
+    private static final String TERMINAL_ONLINE_ID = "OnlineId";
+    private static final CacheService cacheService = Solon.context().getBean(CacheService.class);
+    private static final String CACHE_ONLINE_TOTAL = "cache:online:total";
+    private static final int CACHE_ONLINE_TOTAL_TTL = 30;
 
     public String getSystemLoginUserId() {
         return "0";
@@ -45,7 +50,21 @@ public class LoginUtil {
      * @param loginUser 登录用户信息
      */
     public LoginUser login(@NotNull LoginUser loginUser) {
-        StpUtil.login(loginUser.getUserId());
+        try {
+            if (StpUtil.isLogin()) {
+                StpUtil.logout();
+            }
+        } catch (Throwable ex) {
+            log.warn("登陆前的注销登录失败", ex);
+        }
+
+        SaLoginParameter loginParameter = SaLoginParameter.create();
+        loginParameter.setDeviceType(loginUser.getDevice());
+        loginParameter.setTerminalExtra(TERMINAL_ONLINE_ID,
+                UUID.randomUUID().toString().replaceAll("-", "")
+        );
+
+        StpUtil.login(loginUser.getUserId(), loginParameter);
         LoginUser stored = LoginUser.builder()
                 .userId(loginUser.getUserId())
                 .userName(loginUser.getUserName())
@@ -55,6 +74,8 @@ public class LoginUtil {
                 .deptId(loginUser.getDeptId())
                 .build();
         StpUtil.getTokenSession().set(LOGIN_USER_KEY, stored);
+
+
         return stored;
     }
 
@@ -73,6 +94,7 @@ public class LoginUtil {
      */
     public void kickoutByUserId(@NotNull String userId) {
         StpUtil.kickout(userId);
+        removeOnlineTotalCache();
     }
 
     /**
@@ -83,6 +105,7 @@ public class LoginUtil {
      */
     public void kickoutByUserId(@NotNull String userId, String device) {
         StpUtil.kickout(userId, device);
+        removeOnlineTotalCache();
     }
 
     /**
@@ -92,6 +115,27 @@ public class LoginUtil {
      */
     public void kickout(@NotNull String token) {
         StpUtil.kickoutByTokenValue(token);
+        removeOnlineTotalCache();
+    }
+
+    /**
+     * 按sessionId 将对应会话踢下线
+     *
+     * @param onlineId 会话id
+     */
+    public void kickoutByOnlineId(@NotNull String userId, @NotNull String onlineId) {
+        List<SaTerminalInfo> terminalInfos = StpUtil.getTerminalListByLoginId(userId);
+        if (terminalInfos == null || terminalInfos.isEmpty()) {
+            return;
+        }
+
+        for (SaTerminalInfo terminalInfo : terminalInfos) {
+            String terminalOnlineId = String.valueOf(terminalInfo.getExtra(TERMINAL_ONLINE_ID));
+            if (onlineId.equals(terminalOnlineId)) {
+                kickout(terminalInfo.getTokenValue());
+                break;
+            }
+        }
     }
 
     /**
@@ -224,14 +268,34 @@ public class LoginUtil {
         StpUtil.endSwitch();
     }
 
+    // 清楚在线用户数量缓存
+    private void removeOnlineTotalCache() {
+        cacheService.remove(CACHE_ONLINE_TOTAL);
+    }
 
-    private @Nullable LoginInfo getLoginInfo(@NotNull String sessionId) {
+    // 获取在线用户数量
+    private int getOnlineTotal() {
+        Integer total = cacheService.get(CACHE_ONLINE_TOTAL, Integer.class);
+        if (total == null) {
+            total = StpUtil.searchSessionId(
+                            "",
+                            0,
+                            -1,
+                            false)
+                    .size();
+            cacheService.store(CACHE_ONLINE_TOTAL, total, CACHE_ONLINE_TOTAL_TTL);
+        }
+        return total;
+    }
+
+    // 获取在线信息
+    private @Nullable OnlineUser getOnlineUser(@NotNull String sessionId) {
         SaSession session = StpUtil.getSessionBySessionId(sessionId);
         if (session == null) {
             return null;
         }
         List<SaTerminalInfo> terminalInfos = StpUtil.getTerminalListByLoginId(session.getLoginId());
-        List<LoginTerminal> terminalList = new ArrayList<>();
+        List<OnlineTerminal> terminalList = new ArrayList<>();
         String userId = String.valueOf(session.getLoginId());
         String userName = null;
         for (SaTerminalInfo terminalInfo : terminalInfos) {
@@ -240,8 +304,11 @@ public class LoginUtil {
                 continue;
             }
             userName = loginUser.getUserName();
+
+            String onlineId = String.valueOf(terminalInfo.getExtra(TERMINAL_ONLINE_ID));
             terminalList.add(
-                    LoginTerminal.builder()
+                    OnlineTerminal.builder()
+                            .onlineId(onlineId)
                             .token(maskSensitive(terminalInfo.getTokenValue()))
                             .loginTime(loginUser.getLoginTime())
                             .ip(loginUser.getIp())
@@ -254,9 +321,9 @@ public class LoginUtil {
             return null;
         }
 
-        terminalList.sort(Comparator.comparing(LoginTerminal::getLoginTime).reversed());
+        terminalList.sort(Comparator.comparing(OnlineTerminal::getLoginTime).reversed());
 
-        return LoginInfo.builder()
+        return OnlineUser.builder()
                 .userId(userId)
                 .userName(userName)
                 .terminalList(Collections.unmodifiableList(terminalList))
@@ -269,16 +336,18 @@ public class LoginUtil {
      * @param pageQuery 分页参数
      * @return 分页结果
      */
-    public PageResult<LoginInfo> pageLoginUser(@NotNull PageQuery pageQuery) {
-        int total = LoginCounter.getTotal();
-
+    public PageResult<OnlineUser> pageOnlineUser(@NotNull PageQuery pageQuery) {
+        int total = getOnlineTotal();
         int size = Math.toIntExact(pageQuery.getPageSize());
         int start = Math.toIntExact((pageQuery.getPage() - 1) * size);
-        if (start > total) {
+        if (start >= total) {
             return PageResult.page(total, Collections.emptyList());
         }
 
-        String prefix = StpUtil.getStpLogic().splicingKeyTokenValue("");
+        if (start + size > total) {
+            size = total - start;
+        }
+
         List<String> sessionIdList = StpUtil.searchSessionId(
                 "",
                 start,
@@ -286,13 +355,13 @@ public class LoginUtil {
                 false
         );
 
-        List<LoginInfo> loginInfoList = sessionIdList.stream()
-                .map(LoginUtil::getLoginInfo)
+        List<OnlineUser> onlineUserList = sessionIdList.stream()
+                .map(LoginUtil::getOnlineUser)
                 .filter(Predicate.not(Objects::isNull))
                 .limit(size)
                 .collect(Collectors.toList());
 
-        return PageResult.page(total, loginInfoList);
+        return PageResult.page(total, onlineUserList);
     }
 
     /**
