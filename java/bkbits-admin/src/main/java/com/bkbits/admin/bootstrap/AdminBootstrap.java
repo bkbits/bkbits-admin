@@ -5,7 +5,7 @@ import com.bkbits.admin.permission.OnlyOwnDeptDataScope;
 import com.bkbits.admin.permission.OnlySelfDataScope;
 import com.bkbits.admin.permission.OwnDeptAncestorsDataScope;
 import com.bkbits.admin.permission.OwnDeptChildrenDataScope;
-import com.bkbits.admin.pojo.DataScopeVO;
+import com.bkbits.admin.sys.pojo.DataScopeVO;
 import com.bkbits.dbo.constants.BaseConstants;
 import com.bkbits.dbo.entity.*;
 import com.bkbits.encrypt.IPasswordEncrypt;
@@ -53,105 +53,105 @@ public class AdminBootstrap {
 
                 .dir().label("系统管理").path("/sys")
 
-                    .menu().label("部门管理").permission("admin.dept").path("dept").component("System/Dept")
-                        .btn().label("部门查询").permission("admin.dept.query")
+                    .menu().label("部门管理").permission("sys.dept").path("dept").component("System/Dept")
+                        .btn().label("部门查询").permission("sys.dept.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("部门新增").permission("admin.dept.add")
-                        .btn().label("部门编辑").permission("admin.dept.update")
-                        .btn().label("部门删除").permission("admin.dept.remove")
+                        .btn().label("部门新增").permission("sys.dept.add")
+                        .btn().label("部门编辑").permission("sys.dept.update")
+                        .btn().label("部门删除").permission("sys.dept.remove")
                     .end()
 
-                    .menu().label("用户管理").permission("admin.user").path("user").component("System/User")
-                        .btn().label("用户查询").permission("admin.user.query")
+                    .menu().label("用户管理").permission("sys.user").path("user").component("System/User")
+                        .btn().label("用户查询").permission("sys.user.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("用户新增").permission("admin.user.add")
-                        .btn().label("用户编辑").permission("admin.user.update")
-                        .btn().label("用户删除").permission("admin.user.remove")
-                        .btn().label("在线用户查询").permission("admin.user.queryLoginUser")
-                        .btn().label("在线用户查询").permission("admin.user.online")
-                        .btn().label("强制下线").permission("admin.user.kickout")
-                        .btn().label("重置密码").permission("admin.user.resetPassword")
-                        .btn().label("分配角色").permission("admin.user.bind")
+                        .btn().label("用户新增").permission("sys.user.add")
+                        .btn().label("用户编辑").permission("sys.user.update")
+                        .btn().label("用户删除").permission("sys.user.remove")
+                        .btn().label("在线用户查询").permission("sys.user.queryLoginUser")
+                        .btn().label("在线用户查询").permission("sys.user.online")
+                        .btn().label("强制下线").permission("sys.user.kickout")
+                        .btn().label("重置密码").permission("sys.user.resetPassword")
+                        .btn().label("分配角色").permission("sys.user.bind")
                     .end()
 
-                    .menu().label("角色管理").permission("admin.role").path("role").component("System/Role")
-                        .btn().label("角色查询").permission("admin.role.query")
+                    .menu().label("角色管理").permission("sys.role").path("role").component("System/Role")
+                        .btn().label("角色查询").permission("sys.role.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("角色新增").permission("admin.role.add")
-                        .btn().label("角色编辑").permission("admin.role.update")
-                        .btn().label("角色删除").permission("admin.role.remove")
-                        .btn().label("分配权限").permission("admin.role.bind")
+                        .btn().label("角色新增").permission("sys.role.add")
+                        .btn().label("角色编辑").permission("sys.role.update")
+                        .btn().label("角色删除").permission("sys.role.remove")
+                        .btn().label("分配权限").permission("sys.role.bind")
                     .end()
 
-                    .menu().label("菜单管理").permission("admin.permission").path("permission").component("System/Permission")
-                        .btn().label("菜单查询").permission("admin.permission.query")
+                    .menu().label("菜单管理").permission("sys.permission").path("permission").component("System/Permission")
+                        .btn().label("菜单查询").permission("sys.permission.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("菜单新增").permission("admin.permission.add")
-                        .btn().label("菜单编辑").permission("admin.permission.update")
-                        .btn().label("菜单删除").permission("admin.permission.remove")
+                        .btn().label("菜单新增").permission("sys.permission.add")
+                        .btn().label("菜单编辑").permission("sys.permission.update")
+                        .btn().label("菜单删除").permission("sys.permission.remove")
                     .end()
 
-                    .menu().label("字典管理").permission("admin.dict").path("dict").component("System/Dict")
-                        .btn().label("字典查询").permission("admin.dict.query")
+                    .menu().label("字典管理").permission("sys.dict").path("dict").component("System/Dict")
+                        .btn().label("字典查询").permission("sys.dict.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("字典新增").permission("admin.dict.add")
-                        .btn().label("字典编辑").permission("admin.dict.update")
-                        .btn().label("字典删除").permission("admin.dict.remove")
+                        .btn().label("字典新增").permission("sys.dict.add")
+                        .btn().label("字典编辑").permission("sys.dict.update")
+                        .btn().label("字典删除").permission("sys.dict.remove")
                     .end()
 
-                    .menu().label("参数管理").permission("admin.param").path("param").component("System/Param")
-                        .btn().label("参数查询").permission("admin.param.query")
+                    .menu().label("参数管理").permission("sys.param").path("param").component("System/Param")
+                        .btn().label("参数查询").permission("sys.param.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("参数新增").permission("admin.param.add")
-                        .btn().label("参数编辑").permission("admin.param.update")
-                        .btn().label("参数删除").permission("admin.param.remove")
+                        .btn().label("参数新增").permission("sys.param.add")
+                        .btn().label("参数编辑").permission("sys.param.update")
+                        .btn().label("参数删除").permission("sys.param.remove")
                     .end()
 
-                    .menu().label("登录日志").permission("admin.loginLog").path("loginLog").component("System/LoginLog")
-                        .btn().label("登录日志查询").permission("admin.loginLog.query")
+                    .menu().label("登录日志").permission("sys.loginLog").path("loginLog").component("System/LoginLog")
+                        .btn().label("登录日志查询").permission("sys.loginLog.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("登录日志删除").permission("admin.loginLog.remove")
+                        .btn().label("登录日志删除").permission("sys.loginLog.remove")
                     .end()
 
-                    .menu().label("操作日志").permission("admin.operLog").path("operLog").component("System/OperLog")
-                        .btn().label("操作日志查询").permission("admin.operLog.query")
+                    .menu().label("操作日志").permission("sys.operLog").path("operLog").component("System/OperLog")
+                        .btn().label("操作日志查询").permission("sys.operLog.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("操作日志删除").permission("admin.operLog.remove")
+                        .btn().label("操作日志删除").permission("sys.operLog.remove")
                     .end()
 
-                    .menu().label("通知管理").permission("admin.notification").path("notification").component("System/Notification")
-                        .btn().label("通知查询").permission("admin.notification.query")
+                    .menu().label("通知管理").permission("sys.notification").path("notification").component("System/Notification")
+                        .btn().label("通知查询").permission("sys.notification.query")
                             .data().dataScope(OnlyOwnDeptDataScope.NAME) // 仅自身部门
                             .data().dataScope(OwnDeptChildrenDataScope.NAME) // 子部门
                             .data().dataScope(OwnDeptAncestorsDataScope.NAME) // 父部门
                             .data().dataScope(OnlySelfDataScope.NAME) // 仅自身
-                        .btn().label("通知新增").permission("admin.notification.add")
-                        .btn().label("通知编辑").permission("admin.notification.update")
-                        .btn().label("通知删除").permission("admin.notification.remove")
+                        .btn().label("通知新增").permission("sys.notification.add")
+                        .btn().label("通知编辑").permission("sys.notification.update")
+                        .btn().label("通知删除").permission("sys.notification.remove")
                     .end()
 
                 .end()

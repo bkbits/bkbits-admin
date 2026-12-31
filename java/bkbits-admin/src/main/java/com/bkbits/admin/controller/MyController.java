@@ -1,5 +1,6 @@
 package com.bkbits.admin.controller;
 
+import com.bkbits.admin.sys.pojo.UserVO;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.noear.solon.annotation.Controller;
@@ -13,4 +14,7 @@ import org.noear.solon.validation.annotation.Valid;
 @Valid
 public class MyController {
 
+    @Mapping("/info")
+    public UserVO getInfo() {
+    }
 }

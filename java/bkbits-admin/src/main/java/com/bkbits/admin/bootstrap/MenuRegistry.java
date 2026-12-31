@@ -1,6 +1,6 @@
 package com.bkbits.admin.bootstrap;
 
-import com.bkbits.admin.pojo.DataScopeVO;
+import com.bkbits.admin.sys.pojo.DataScopeVO;
 import org.noear.solon.annotation.Component;
 
 import java.util.LinkedHashMap;

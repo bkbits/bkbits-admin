@@ -1,6 +1,6 @@
 package com.bkbits.admin.bootstrap;
 
-import com.bkbits.admin.pojo.DataScopeVO;
+import com.bkbits.admin.sys.pojo.DataScopeVO;
 import com.bkbits.dbo.constants.BaseConstants;
 import com.bkbits.dbo.entity.Permission;
 

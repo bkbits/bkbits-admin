@@ -1,7 +1,7 @@
 package com.bkbits.admin.config;
 
 import cn.dev33.satoken.stp.StpInterface;
-import com.bkbits.admin.service.AuthService;
+import com.bkbits.admin.sys.service.AuthService;
 import com.bkbits.dbo.constants.BaseConstants;
 import org.noear.solon.annotation.Component;
 import org.noear.solon.annotation.Inject;

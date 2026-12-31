@@ -1,6 +1,6 @@
 package com.bkbits.admin.bootstrap;
 
-import com.bkbits.admin.pojo.DataScopeVO;
+import com.bkbits.admin.sys.pojo.DataScopeVO;
 import com.bkbits.dbo.entity.Permission;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
