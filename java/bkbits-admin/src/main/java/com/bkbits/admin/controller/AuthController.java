@@ -225,8 +225,8 @@ public class AuthController implements AdminParamConstants, BaseConstants {
     }
 
     @ApiOperation("修改我的密码")
-    @Get
-    @Mapping("/modifyMyPasswordDTO")
+    @Post
+    @Mapping("/modifyMyPassword")
     public Result<?> modifyMyPassword(@Validated @Body ModifyMyPasswordDTO modifyMyPasswordDTO) {
         // 获取密码复杂度设置
         int complex = paramService.getInt(ParamConstants.PARAM_SYS_PASSWORD_LEVEL, 3);
